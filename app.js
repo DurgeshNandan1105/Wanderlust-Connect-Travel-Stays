@@ -5,7 +5,7 @@ const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
-
+const session = require("express-session");
 
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js");
@@ -33,6 +33,18 @@ app.get("/", (req,res)=> {
     res.send("Hi, I am root");
 });
 
+const sessionOptions = {
+    secret: "mysupersecretcode",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpsOnly: true,
+    },
+};
+
+app.use(session(sessionOptions));
 app.use("/listings", listings);
 app.use("/listings/:id/reviews", reviews);
 

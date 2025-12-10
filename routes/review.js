@@ -6,6 +6,7 @@ const { reviewSchema } = require("../schema.js");
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
 
+
 // Validate Review middleware
 const validateReview = (req, res, next) => {
     let { error } = reviewSchema.validate(req.body);
