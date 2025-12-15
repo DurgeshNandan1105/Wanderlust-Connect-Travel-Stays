@@ -8,8 +8,8 @@
   <div class="card col-6 offset-3 show-card listing-card">
     <img src="<%= listing.image %>" class="card-img-top show-img" alt="listing_image" />
     <div class="card-body">
-      <p class="card-text">
-        <strong>Description:</strong> <%= listing.description %> <br>
+      <p class="card-text">Owned by <i><%=listing.owner.username%></i></p>
+        <p class="card-text"><i><%= listing.description %></i></p>
         <strong>Price:</strong> ₹<%= listing.price.toLocaleString("en-IN") %> <br>
         <strong>Location:</strong> <%= listing.location %> <br>
         <strong>Country:</strong> <%= listing.country %>
@@ -18,15 +18,16 @@
   </div>
 
   <br/>
+<% if (currUser && currUser._id.toString() === listing.owner._id.toString()) { %>
 
   <div class="btns d-flex justify-content-center gap-3 my-3">
-    <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark">Edit</a>
+    <a href="/listings/<%= listing._id %>/edit" class="btn btn-danger">Edit</a>
 
     <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-      <button class="btn btn-dark">Delete</button>
+      <button class="btn btn-dark offset-5">Delete</button>
     </form>
   </div>
-
+<% } %>
   <div class="col-8 offset-3 mb-3">
     <hr>
     <h4>Leave a Review</h4>
@@ -62,7 +63,7 @@
     <button class="btn btn-sm btn-dark">Delete</button>
 </form>
 
-                    </div>
+</div>
         </div>
     <% } %>
     </div>
