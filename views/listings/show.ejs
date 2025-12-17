@@ -82,18 +82,20 @@
         <div class="col-md-5 mb-3">
           <div class="card h-100">
             <div class="card-body">
-              <h6 class="card-title">Jane Doe</h6>
+              <h5 class="card-title">@<%= review.author.username %></h5>
               <p class="card-text"><%= review.comment %></p>
               <p class="card-text"><%= review.rating %> ★</p>
 
-              <% if (currUser) { %>
-                <form
-                  method="POST"
-                  action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
-                >
-                  <button class="btn btn-sm btn-dark">Delete</button>
-                </form>
-              <% } %>
+             <% if (currUser) { %>
+  <form
+    method="POST"
+    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+
+  >
+    <button class="btn btn-sm btn-dark ">Delete</button>
+  </form>
+<% } %>
+
             </div>
           </div>
         </div>
