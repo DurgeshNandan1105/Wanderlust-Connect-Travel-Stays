@@ -13,7 +13,6 @@ router
 .get( wrapAsync(listingController.index))
 .post(
     isLoggedIn,
-    
     upload.single("listing[image]"),
     validateListing,
     wrapAsync(listingController.createListing)
@@ -26,7 +25,9 @@ router.route("/:id")
 .get(wrapAsync(listingController.showListing)
 )
 .put(isLoggedIn,
-    isOwner,validateListing, wrapAsync(listingController.updateListing)
+    isOwner,
+    upload.single("listing[image]"),validateListing, 
+    wrapAsync(listingController.updateListing)
 )
 .delete(isLoggedIn,isOwner, wrapAsync(listingController.destroyListing)
 );
