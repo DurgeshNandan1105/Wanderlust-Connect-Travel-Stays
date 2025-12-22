@@ -1,4 +1,7 @@
 <% layout("/layouts/boilerplate") %>
+<script>
+  const mapToken = "<%= process.env.MAP_TOKEN %>";
+</script>
 
 <div class="row mt-3">
 
@@ -34,11 +37,12 @@
   <% } %>
 
   <!-- Review Section -->
-  <div class="col-8 offset-2 my-4">
-    <hr>
+  <div class="col-8 offset-2 mb-3">
+ 
 
     <!-- Leave Review (NOT owner) -->
     <% if (currUser && !listing.owner._id.equals(currUser._id)) { %>
+         <hr/>
       <h4>Leave a Review</h4>
 
       <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation" novalidate>
@@ -99,11 +103,12 @@
     <% } %>
 
     <!-- All Reviews -->
-    <h5 class="text-center mb-3"><b>All Reviews</b></h5>
-
-    <div class="row justify-content-center">
+ 
+<% if(listing.reviews.length>0){ %>
+    <div class="row">
+         <p><b>All Reviews</b></p>
       <% for (let review of listing.reviews) { %>
-        <div class="col-md-5 mb-3">
+        <div class="card col-5 ms-3 mb-3">
           <div class="card h-100">
             <div class="card-body">
               <h5 class="card-title">@<%= review.author.username %></h5>
@@ -127,6 +132,13 @@
         </div>
       <% } %>
     </div>
-
+      <% } %>
+    </div>
+    <div class="col-8 offset-3 mb-3">
+      <h3>Where you'll be</h3>
+      <div id="map"></div>
   </div>
+
 </div>
+  
+<script src="/js/map.js"></script>
