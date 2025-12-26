@@ -30,7 +30,7 @@
     display: flex;
     align-items: center;
   }
-  
+
   @media (max-width: 576px) {
   #filters {
     flex-wrap: nowrap;
@@ -108,21 +108,30 @@
 </div>
       </div>
 <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-    <% for(let listing of allListings) {%>
-        <a href="/listings/<%= listing._id %>" class="listing-link">
-<div class="card col listing-card">
-  <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 20rem" />
-  <div class="card-body">
-    <p class="card-text">
-      <b><%= listing.title %></b><br/>
-      ₹ <%= listing.price.toLocaleString("en-IN") %> / night
-      <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
-    </p>
-  </div>
+
+  <% if (!allListings || allListings.length === 0) { %>
+    <p class="text-center mt-4">No stays found — try another filter 😔</p>
+  <% } else { %>
+
+    <% for (let listing of allListings) { %>
+      <a href="/listings/<%= listing._id %>" class="listing-link">
+        <div class="card col listing-card">
+          <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 20rem" />
+          <div class="card-body">
+            <p class="card-text">
+              <b><%= listing.title %></b><br/>
+              ₹ <%= listing.price.toLocaleString("en-IN") %> / night
+              <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
+            </p>
+          </div>
+        </div>
+      </a>
+    <% } %>
+
+  <% } %>
+
 </div>
-</a>
-<% } %>
-</div>
+
 
 <script>
   let taxSwitch = document.getElementById("switchCheckDefault");

@@ -32,7 +32,6 @@
     height: 42px;
   }
 }
-
 </style>
 
 <nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
@@ -48,8 +47,11 @@
         
       </div>
       <div class="navbar-nav ms-auto">
-         <form class="d-flex" role="search">
-      <input class="form-control me-2 search-inp" type="search" placeholder="Search destinations"/>
+         <form class="d-flex" role="search" action="/listings" method="GET">
+      <input class="form-control me-2 search-inp" type="search" 
+      name="search"
+      placeholder="Search destinations"
+      value="<%= search %>" />
       <button class="btn search-btn" type="submit">
         <i class="fa-solid fa-magnifying-glass"></i>Search</button>
     </form>
