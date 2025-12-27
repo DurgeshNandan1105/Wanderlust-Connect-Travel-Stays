@@ -101,9 +101,10 @@ app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/",userRouter);
 
-app.get('/', (req, res) => {
-  res.render('index', { title: "WanderLust Home" }); // replace 'index' with your home template
+app.get("/", (req, res) => {
+  res.redirect("/listings");
 });
+
 app.use((req, res) => {
     res.status(404).render("error");
 }); 
@@ -114,6 +115,8 @@ app.use((err, req, res, next)=>{
     res.status(statusCode).render("error.ejs",{message});  
 });
 
-app.listen(8080, () => {
-    console.log("app is listening to port 8080");
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, () => {
+    console.log(`app is listening on port ${PORT}`);
 });
