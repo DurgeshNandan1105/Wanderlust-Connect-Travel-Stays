@@ -10,7 +10,7 @@ body {
 }
 .navbar {
     height: 5rem;
-    background-color: white;
+    background-color: var(--bs-body-bg);
 }
 
 .fa-compass {
@@ -19,12 +19,12 @@ body {
 }
 
 .nav-link{
-    color: #222222 !important;
+    color:var(--bs-body-color) !important;
 }
 
 .f-info-links a {
     text-decoration: none;
-    color:#222222;
+    color: var(--bs-body-color);
 
 }
 
@@ -53,7 +53,8 @@ body {
 .f-info{
     text-align: center;
     height: 8rem;
-    background-color: #ebebeb;
+     background-color: var(--bs-body-tertiary);
+    color: var(--bs-body-color);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -89,7 +90,7 @@ body {
 
 .card-img-overlay:hover {
     opacity: 0.2;
-    background-color: white;
+   background-color: var(--bs-body-bg);
 
 }
 
@@ -121,4 +122,13 @@ body {
 #map { 
     height:400px;
     width: 80vh;
+}
+
+
+.footer-divider {
+  border: none;
+  height: 1px;
+  margin: 2rem 0 1.5rem 0;
+  background-color: var(--bs-border-color);
+  opacity: 0.7;
 }

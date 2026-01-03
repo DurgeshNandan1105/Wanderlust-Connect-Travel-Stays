@@ -2,14 +2,15 @@
 <style>
   #filters {
     display:flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
   }
   .filter{
     text-align: center;
     margin-right: 2rem;
     margin-top: 2rem;
-    opacity: 0.7;
+     color: var(--bs-body-color);
+  opacity: 0.75;
   }
   .filter:hover{
     opacity: 1;
@@ -22,15 +23,41 @@
     display: none;
   }
   .tax-toggle {
-    border: 1px solid black;
+   border: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
     border-radius: 1rem;
-    height: 3.25rem;
     padding: 1rem;
-    margin-left: 2rem;
+    margin-left: auto;
     display: flex;
     align-items: center;
   }
+  .tax-toggle .form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
 
+.tax-toggle .form-check-label {
+  white-space: nowrap;   /* 🔒 keep sentence in one line */
+}
+
+.tax-toggle {
+  min-width: 260px;      /* ✅ enough space for full sentence */
+  height: 3.25rem;       /* optional: same height as Mode */
+}
+
+.mode {
+      border: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+    border-radius: 1rem;
+    height: 3.25rem;
+    padding: 1rem;
+    margin-left: 1rem;
+    display: flex;
+    align-items: center;
+}
   @media (max-width: 576px) {
   #filters {
     flex-wrap: nowrap;
@@ -44,6 +71,7 @@
 
   .filter {
     min-width: 70px;
+    
   }
 
   .tax-toggle {
@@ -106,6 +134,12 @@
   <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
   </div>
 </div>
+<div class="mode">
+<div class="form-check form-switch">
+  <input class="form-check-input" type="checkbox" id="themeSwitch">
+  <label class="form-check-label" for="themeSwitch">Mode</label>
+</div>
+      </div>
       </div>
 <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
 
@@ -146,6 +180,7 @@
    }
   });
   </script>
+
 
 
 

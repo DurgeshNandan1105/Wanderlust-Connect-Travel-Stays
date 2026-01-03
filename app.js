@@ -23,17 +23,6 @@ const userRouter = require("./routes/user.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
-main().then(() => {
-    console.log("connected to DB");
-})
-.catch(err => {
-    console.log(err);
-})
-
-async function main() {
-    await mongoose.connect(dbUrl);
-}
-
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname,"views"));
 app.use(express.urlencoded({extended: true}));
@@ -96,17 +85,45 @@ app.get("/", (req, res) => {
   res.redirect("/listings");
 });
 
+app.get("/privacy", (req, res) => {
+  res.render("layouts/privacy");
+});
+
+app.get("/terms", (req, res) => {
+  res.render("layouts/terms");
+});
+
+
 app.use((req, res) => {
     res.status(404).render("error");
 }); 
 
 
-app.use((err, req, res, next)=>{
-    let {statusCode=500, message="Sommething went wrong!"} = err;
-    res.status(statusCode).render("error.ejs",{message});  
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  const { statusCode = 500, message = "Something went wrong!" } = err;
+  res.status(statusCode).render("error.ejs", { message });
 });
 
+
 const PORT = process.env.PORT || 8080;
+
+
+if (!dbUrl) {
+  throw new Error("ATLASDB_URL is missing");
+}
+
+mongoose.connect(dbUrl)
+  .then(() => {
+    console.log("MongoDB connected");
+
+  })
+  .catch(err => {
+    console.error("MongoDB connection failed:", err.message);
+    process.exit(1); // ⛔ stop app
+  });
 
 app.listen(PORT, () => {
     console.log(`app is listening on port ${PORT}`);

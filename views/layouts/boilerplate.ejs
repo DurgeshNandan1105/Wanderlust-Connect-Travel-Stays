@@ -26,3 +26,18 @@
     <script src="/js/script.js"></script>
 </body>
 </html>
+
+<script>
+  const switchInput = document.getElementById("themeSwitch");
+  const html = document.documentElement;
+
+
+  const savedTheme = localStorage.getItem("theme") || "light";
+  html.setAttribute("data-bs-theme", savedTheme);
+  switchInput.checked = savedTheme === "dark";
+  switchInput.addEventListener("change", () => {
+    const theme = switchInput.checked ? "dark" : "light";
+    html.setAttribute("data-bs-theme", theme);
+    localStorage.setItem("theme", theme);
+  });
+</script>
