@@ -43,16 +43,24 @@
       </div> -->
       
       <div class="mb-3">
-        <label for="image" class="form-label">Upload Listing Images <span class="text-muted">(up to 5)</span></label>
-        <input
-          name="listing[image]"
-          type="file"
-          class="form-control"
-          multiple
-          accept="image/*"
-        />
-        <div class="form-text">Select multiple images to create a photo gallery. First image will be the cover.</div>
-      </div>
+  <label for="images" class="form-label">
+    Upload Listing Images
+    <span class="text-muted">(up to 5)</span>
+  </label>
+
+  <input
+    name="images"
+    id="images"
+    type="file"
+    class="form-control"
+    multiple
+    accept="image/*"
+  />
+
+  <div class="form-text">
+    Select multiple images to create a photo gallery. First image will be the cover.
+  </div>
+</div>
 
       <div class="row">
         <div class="mb-3 col-md-4">

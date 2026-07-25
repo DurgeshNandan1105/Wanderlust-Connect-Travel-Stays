@@ -85,21 +85,42 @@ module.exports.renderEditForm = async (req, res) => {
         res.render("listings/edit.ejs", { listing,   originalImageUrl });
     };
 
-    module.exports.updateListing = async (req, res) => {
-        let { id } = req.params;
-        let listing = await Listing.findByIdAndUpdate(id, req.body.listing);
-        const files = req.files || [];
-        if (files.length > 0) {
-          // Replace primary image with first new upload
-          listing.image = { url: files[0].path, filename: files[0].filename };
-          // Append new images to the images array
-          const newImgs = files.map(f => ({ url: f.path, filename: f.filename }));
-          listing.images.push(...newImgs);
-          await listing.save();
+   module.exports.updateListing = async (req, res) => {
+    let { id } = req.params;
+
+    const listing = await Listing.findById(id);
+
+    if (!listing) {
+        req.flash("error", "Listing does not exist!");
+        return res.redirect("/listings");
+    }
+
+    // Update text/details
+    Object.assign(listing, req.body.listing);
+
+    // Handle multiple new images
+    const files = req.files || [];
+
+    if (files.length > 0) {
+        const newImgs = files.map(file => ({
+            url: file.path,
+            filename: file.filename
+        }));
+
+        // Add new images to existing gallery
+        listing.images.push(...newImgs);
+
+        // Keep first image as primary/backward-compatible image
+        if (!listing.image || !listing.image.url) {
+            listing.image = newImgs[0];
         }
-        req.flash("success", "Listing updated!");
-        res.redirect(`/listings/${id}`);
-    };
+    }
+
+    await listing.save();
+
+    req.flash("success", "Listing updated!");
+    res.redirect(`/listings/${id}`);
+};
 
 module.exports.destroyListing = async (req, res) => {
         let { id } = req.params;
