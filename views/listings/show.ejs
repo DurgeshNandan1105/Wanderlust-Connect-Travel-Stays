@@ -1,4 +1,7 @@
 <% layout("/layouts/boilerplate") %>
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
 <script>
   const mapToken = "<%= process.env.MAP_TOKEN %>";
   const listing = <%-JSON.stringify(listing) %>;
@@ -14,8 +17,70 @@
 
   <!-- Listing Card -->
   <div class="col-8 offset-2 mt-3">
-    <div class="card show-card listing-card mx-auto">
-      <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image" />
+    <div class="card show-card listing-card mx-auto" style="overflow:hidden; border-radius:1rem;">
+
+      <%
+        // Build the image list: prefer listing.images, fallback to listing.image
+        const allImgs = (listing.images && listing.images.length > 0)
+          ? listing.images
+          : (listing.image && listing.image.url ? [listing.image] : []);
+      %>
+
+      <% if (allImgs.length === 1) { %>
+        <!-- Single image — no carousel needed -->
+        <img src="<%= allImgs[0].url %>" class="card-img-top show-img" alt="listing image"
+          style="width:100%; height:22rem; object-fit:cover;" />
+
+      <% } else if (allImgs.length > 1) { %>
+        <!-- Bootstrap Carousel -->
+        <div id="listingCarousel" class="carousel slide" data-bs-ride="carousel">
+
+          <!-- Indicators -->
+          <div class="carousel-indicators">
+            <% for (let i = 0; i < allImgs.length; i++) { %>
+              <button type="button" data-bs-target="#listingCarousel" data-bs-slide-to="<%= i %>"
+                class="<%= i === 0 ? 'active' : '' %>"
+                aria-label="Slide <%= i + 1 %>"></button>
+            <% } %>
+          </div>
+
+          <!-- Slides -->
+          <div class="carousel-inner">
+            <% for (let i = 0; i < allImgs.length; i++) { %>
+              <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+                <img src="<%= allImgs[i].url %>" class="d-block w-100" alt="listing image <%= i+1 %>"
+                  style="height:22rem; object-fit:cover;" />
+                <div class="carousel-caption d-none d-md-block" style="background:rgba(0,0,0,0.35); border-radius:0.5rem; padding:4px 10px;">
+                  <small><%= i + 1 %> / <%= allImgs.length %> photos</small>
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Controls -->
+          <button class="carousel-control-prev" type="button" data-bs-target="#listingCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#listingCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>
+
+        <!-- Thumbnail strip -->
+        <div class="d-flex gap-2 p-2" style="overflow-x:auto; background: var(--bs-body-bg);">
+          <% for (let i = 0; i < allImgs.length; i++) { %>
+            <img src="<%= allImgs[i].url %>"
+              onclick="document.querySelector('#listingCarousel').dispatchEvent(new CustomEvent('slideTo', {detail:<%= i %>})); bootstrap.Carousel.getInstance(document.getElementById('listingCarousel')).to(<%= i %>)"
+              style="height:60px; width:80px; object-fit:cover; border-radius:6px; cursor:pointer; flex-shrink:0; border: 2px solid transparent; transition: border 0.2s;"
+              class="thumb-img"
+              alt="thumb <%= i+1 %>" />
+          <% } %>
+        </div>
+
+      <% } %>
+
       <div class="card-body">
         <p class="card-text">Owned by <i><%= listing.owner.username %></i></p>
         <p class="card-text"><i><%= listing.description %></i></p>
@@ -27,6 +92,79 @@
       </div>
     </div>
   </div>
+
+
+  <!-- ====== BOOKING WIDGET ====== -->
+  <div class="col-8 offset-2 my-4">
+    <div class="card border-0 shadow-sm p-4" style="border-radius:1.2rem;">
+
+      <% if (!currUser) { %>
+        <!-- Not logged in -->
+        <div class="text-center py-2">
+          <h5 class="mb-2">₹<%= listing.price.toLocaleString("en-IN") %> <span class="text-muted fs-6 fw-normal">/ night</span></h5>
+          <p class="text-muted mb-3">Log in to book this listing</p>
+          <a href="/login" class="btn btn-danger w-100" style="border-radius:0.8rem; font-size:1rem;">Log in to Book</a>
+        </div>
+
+      <% } else if (currUser && listing.owner._id.equals(currUser._id)) { %>
+        <!-- Owner view -->
+        <div class="text-center py-2">
+          <h5 class="mb-1">📋 You own this listing</h5>
+          <p class="text-muted small mb-3">Manage incoming bookings from your dashboard.</p>
+          <a href="/bookings" class="btn btn-outline-dark w-100" style="border-radius:0.8rem;">View Booking Dashboard</a>
+        </div>
+
+      <% } else { %>
+        <!-- Guest booking form -->
+        <h5 class="mb-1">₹<%= listing.price.toLocaleString("en-IN") %> <span class="text-muted fs-6 fw-normal">/ night</span></h5>
+        <p class="text-muted small mb-3">Select dates to check availability</p>
+
+        <form action="/listings/<%= listing._id %>/bookings" method="POST" id="bookingForm">
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:0.8rem;">CHECK-IN</label>
+              <input type="text" id="checkInPicker" name="checkIn" class="form-control" placeholder="Add date" readonly required
+                style="border-radius:0.7rem; cursor:pointer;" />
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:0.8rem;">CHECK-OUT</label>
+              <input type="text" id="checkOutPicker" name="checkOut" class="form-control" placeholder="Add date" readonly required
+                style="border-radius:0.7rem; cursor:pointer;" />
+            </div>
+          </div>
+
+          <!-- Price breakdown (shown after dates selected) -->
+          <div id="priceBreakdown" class="mb-3 p-3 rounded-3" style="background:#f8f9fa; display:none;">
+            <div class="d-flex justify-content-between">
+              <span>₹<%= listing.price.toLocaleString("en-IN") %> × <span id="nightsCount">0</span> nights</span>
+              <span id="nightsTotal">₹0</span>
+            </div>
+            <div class="d-flex justify-content-between mt-1" style="font-size:0.85rem; color:#777;">
+              <span>Service fee</span>
+              <span>₹0</span>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between fw-bold">
+              <span>Total</span>
+              <span id="grandTotal">₹0</span>
+            </div>
+          </div>
+
+          <!-- Availability message -->
+          <div id="availMsg" class="mb-2"></div>
+
+          <button type="submit" id="bookBtn" class="btn btn-danger w-100" disabled
+            style="border-radius:0.8rem; font-size:1rem; padding:0.75rem;">
+            Reserve
+          </button>
+          <p class="text-center text-muted mt-2" style="font-size:0.8rem;">You won't be charged yet</p>
+        </form>
+      <% } %>
+
+    </div>
+  </div>
+  <!-- ====== END BOOKING WIDGET ====== -->
 
   <!-- Edit / Delete (Owner only) -->
   <% if (currUser && listing.owner._id.equals(currUser._id)) { %>
@@ -139,7 +277,113 @@
       <h3>Where you'll be</h3>
       <div id="map"></div>
   </div>
-
 </div>
-  
+
 <script src="/js/map.js"></script>
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const listingId    = "<%= listing._id %>";
+  const pricePerNight = <%- listing.price %>;
+  let bookedRanges   = [];
+
+  // ── Initialize both pickers immediately ──────────────────────────────────
+  const checkInFp = flatpickr("#checkInPicker", {
+    dateFormat: "Y-m-d",
+    minDate: "today",
+    onChange: function (selectedDates) {
+      if (selectedDates[0]) {
+        const nextDay = new Date(selectedDates[0]);
+        nextDay.setDate(nextDay.getDate() + 1);
+        checkOutFp.set("minDate", nextDay);
+        checkOutFp.clear();
+        updatePrice();
+      }
+    },
+    onDayCreate: highlightBooked,
+  });
+
+  const checkOutFp = flatpickr("#checkOutPicker", {
+    dateFormat: "Y-m-d",
+    minDate: "today",
+    onChange: function () { updatePrice(); },
+    onDayCreate: highlightBooked,
+  });
+
+  // ── Load booked ranges async & re-render calendars ───────────────────────
+  fetch("/listings/" + listingId + "/booked-dates")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      bookedRanges = data;
+      const disabledDates = bookedRanges.map(function (r) {
+        return { from: r.from, to: r.to };
+      });
+      checkInFp.set("disable", disabledDates);
+      checkOutFp.set("disable", disabledDates);
+    })
+    .catch(function (err) {
+      console.warn("Could not load booked dates (calendar still usable):", err);
+    });
+
+  // ── Highlight booked days in red ─────────────────────────────────────────
+  function highlightBooked(dObj, dStr, fp, dayElem) {
+    if (!bookedRanges.length) return;
+    const ds = dayElem.dateObj.toISOString().split("T")[0];
+    const isBooked = bookedRanges.some(function (r) {
+      return ds >= r.from && ds <= r.to;
+    });
+    if (isBooked) {
+      dayElem.style.background = "#fee2e2";
+      dayElem.style.color = "#dc2626";
+      dayElem.title = "Already booked";
+    }
+  }
+
+  // ── Update price breakdown ────────────────────────────────────────────────
+  function updatePrice() {
+    const checkIn   = checkInFp.selectedDates[0];
+    const checkOut  = checkOutFp.selectedDates[0];
+    const bookBtn   = document.getElementById("bookBtn");
+    const breakdown = document.getElementById("priceBreakdown");
+    const availMsg  = document.getElementById("availMsg");
+
+    if (!bookBtn) return; // owner view — no form
+
+    if (!checkIn || !checkOut) {
+      bookBtn.disabled = true;
+      if (breakdown) breakdown.style.display = "none";
+      if (availMsg) availMsg.innerHTML = "";
+      return;
+    }
+
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const nights   = Math.round((checkOut - checkIn) / msPerDay);
+    const total    = nights * pricePerNight;
+
+    const checkInStr  = checkIn.toISOString().split("T")[0];
+    const checkOutStr = checkOut.toISOString().split("T")[0];
+    const hasConflict = bookedRanges.some(function (r) {
+      return r.from < checkOutStr && r.to > checkInStr;
+    });
+
+    if (hasConflict) {
+      bookBtn.disabled = true;
+      if (availMsg) availMsg.innerHTML =
+        '<div class="alert alert-danger py-2 mb-0" style="font-size:0.85rem;">⚠️ Some dates are already booked. Please choose different dates.</div>';
+      if (breakdown) breakdown.style.display = "none";
+    } else {
+      bookBtn.disabled = false;
+      if (availMsg) availMsg.innerHTML =
+        '<div class="alert alert-success py-2 mb-0" style="font-size:0.85rem;">✅ Dates available! Click Reserve to book.</div>';
+      if (document.getElementById("nightsCount"))
+        document.getElementById("nightsCount").textContent = nights;
+      if (document.getElementById("nightsTotal"))
+        document.getElementById("nightsTotal").textContent = "₹" + total.toLocaleString("en-IN");
+      if (document.getElementById("grandTotal"))
+        document.getElementById("grandTotal").textContent = "₹" + total.toLocaleString("en-IN");
+      if (breakdown) breakdown.style.display = "block";
+    }
+  }
+});
+</script>

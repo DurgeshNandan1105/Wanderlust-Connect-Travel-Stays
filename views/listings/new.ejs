@@ -43,13 +43,15 @@
       </div> -->
       
       <div class="mb-3">
-        <label for="image" class="form-label">Upload Listing Image </label>
+        <label for="image" class="form-label">Upload Listing Images <span class="text-muted">(up to 5)</span></label>
         <input
           name="listing[image]"
           type="file"
           class="form-control"
+          multiple
+          accept="image/*"
         />
-        required
+        <div class="form-text">Select multiple images to create a photo gallery. First image will be the cover.</div>
       </div>
 
       <div class="row">
@@ -88,6 +90,25 @@
           required
         />
         <div class="invalid-feedback">location should be valid</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="category" class="form-label">Category</label>
+        <select name="listing[category]" class="form-select" required>
+          <option value="" disabled selected>Select a category</option>
+          <option value="Trending">🔥 Trending</option>
+          <option value="Rooms">🛏️ Rooms</option>
+          <option value="Iconic cities">🏙️ Iconic cities</option>
+          <option value="Mountains">⛰️ Mountains</option>
+          <option value="Castles">🏰 Castles</option>
+          <option value="Amazing Pools">🏊 Amazing Pools</option>
+          <option value="Camping">⛺ Camping</option>
+          <option value="Farms">🐄 Farms</option>
+          <option value="Arctic">❄️ Arctic</option>
+          <option value="Domes">🏔️ Domes</option>
+          <option value="Boats">🚢 Boats</option>
+        </select>
+        <div class="invalid-feedback">Please select a category</div>
       </div>
 
       <button class="btn btn-dark add-btn mt-3">Add</button>

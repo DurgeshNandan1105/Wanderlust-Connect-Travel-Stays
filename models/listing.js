@@ -12,6 +12,12 @@ const listingSchema = new Schema({
     url: String,
     filename: String,   
   },
+  images: [
+    {
+      url: String,
+      filename: String,
+    }
+  ],
   price: {
     type: Number,
     required: true,
@@ -20,6 +26,11 @@ const listingSchema = new Schema({
 
   location: String,
   country: String,
+  category: {
+    type: String,
+    enum: ["Trending", "Rooms", "Iconic cities", "Mountains", "Castles", "Amazing Pools", "Camping", "Farms", "Arctic", "Domes", "Boats"],
+    default: "Trending",
+  },
   reviews : [
     {
       type: Schema.Types.ObjectId,

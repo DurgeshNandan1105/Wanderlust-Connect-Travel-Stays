@@ -1,0 +1,178 @@
+const Booking = require("../models/booking");
+const Listing = require("../models/listing");
+
+module.exports.getBookedDates = async (req, res) => {
+  const { id } = req.params;
+  const bookings = await Booking.find({
+    listing: id,
+    status: "confirmed",
+    checkOut: { $gte: new Date() }, 
+  }).select("checkIn checkOut");
+
+  const ranges = bookings.map((b) => ({
+    from: b.checkIn.toISOString().split("T")[0],
+    to:   b.checkOut.toISOString().split("T")[0],
+  }));
+
+  res.json(ranges);
+};
+
+// POST /listings/:id/bookings — create a booking
+module.exports.createBooking = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { checkIn, checkOut } = req.body;
+
+    console.log("[BOOKING] checkIn:", checkIn, "checkOut:", checkOut, "listingId:", id);
+
+    if (!checkIn || !checkOut) {
+      req.flash("error", "Please select check-in and check-out dates.");
+      return res.redirect(`/listings/${id}`);
+    }
+
+    const checkInDate  = new Date(checkIn);
+    const checkOutDate = new Date(checkOut);
+
+    console.log("[BOOKING] parsed checkIn:", checkInDate, "checkOut:", checkOutDate);
+
+    if (isNaN(checkInDate.getTime()) || isNaN(checkOutDate.getTime())) {
+      req.flash("error", "Invalid dates selected. Please try again.");
+      return res.redirect(`/listings/${id}`);
+    }
+
+    if (checkInDate >= checkOutDate) {
+      req.flash("error", "Check-out must be after check-in.");
+      return res.redirect(`/listings/${id}`);
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (checkInDate < today) {
+      req.flash("error", "Check-in date cannot be in the past.");
+      return res.redirect(`/listings/${id}`);
+    }
+
+    // Check for overlapping confirmed bookings
+    const overlap = await Booking.findOne({
+      listing: id,
+      status: "confirmed",
+      checkIn:  { $lt: checkOutDate },
+      checkOut: { $gt: checkInDate },
+    });
+
+    if (overlap) {
+      req.flash("error", "Sorry! Those dates are already booked. Please choose different dates.");
+      return res.redirect(`/listings/${id}`);
+    }
+
+    // Get listing price
+    const listing = await Listing.findById(id);
+    if (!listing) {
+      req.flash("error", "Listing not found.");
+      return res.redirect("/listings");
+    }
+
+    const msPerDay   = 24 * 60 * 60 * 1000;
+    const nights     = Math.round((checkOutDate - checkInDate) / msPerDay);
+    const totalPrice = nights * (listing.price || 0);
+
+    console.log("[BOOKING] nights:", nights, "totalPrice:", totalPrice);
+
+    const booking = new Booking({
+      listing:    id,
+      guest:      req.user._id,
+      checkIn:    checkInDate,
+      checkOut:   checkOutDate,
+      nights:     nights,
+      totalPrice: totalPrice,
+    });
+
+    await booking.save();
+    console.log("[BOOKING] saved:", booking._id);
+
+    // Flash notification for guest
+    req.flash("success",
+      `🎉 Booking confirmed! ${nights} night${nights > 1 ? "s" : ""} — Total: ₹${totalPrice.toLocaleString("en-IN")}.`
+    );
+
+    // Notify owner on their next page load
+    try {
+      req.session.ownerNotification = {
+        listingId:    id,
+        listingTitle: listing.title,
+        guestName:    req.user.username,
+        checkIn,
+        checkOut,
+        nights,
+        totalPrice,
+      };
+    } catch (sessionErr) {
+      console.warn("[BOOKING] Could not set owner notification:", sessionErr.message);
+    }
+
+    res.redirect(`/listings/${id}`);
+  } catch (err) {
+    console.error("[BOOKING ERROR]", err);
+    next(err);
+  }
+};
+
+// DELETE /listings/:id/bookings/:bookingId — cancel a booking
+module.exports.cancelBooking = async (req, res) => {
+  const { id, bookingId } = req.params;
+  const booking = await Booking.findById(bookingId);
+
+  if (!booking) {
+    req.flash("error", "Booking not found.");
+    return res.redirect(`/listings/${id}`);
+  }
+
+  // Allow cancellation only by the guest or the listing owner
+  const listing = await Listing.findById(id);
+  const isGuest = booking.guest.equals(req.user._id);
+  const isOwner = listing && listing.owner.equals(req.user._id);
+
+  if (!isGuest && !isOwner) {
+    req.flash("error", "You are not authorized to cancel this booking.");
+    return res.redirect(`/listings/${id}`);
+  }
+
+  booking.status = "cancelled";
+  await booking.save();
+
+  req.flash("success", "Booking cancelled successfully.");
+  res.redirect(req.get("referer") || `/listings/${id}`);
+};
+
+// GET /bookings — owner dashboard (all bookings for listings I own)
+module.exports.ownerDashboard = async (req, res) => {
+  // Find all listings owned by current user
+  const myListings = await Listing.find({ owner: req.user._id }).select("_id title image");
+  const listingIds = myListings.map((l) => l._id);
+
+  // Find all bookings for those listings
+  const bookings = await Booking.find({ listing: { $in: listingIds } })
+    .populate("listing", "title image price")
+    .populate("guest", "username email")
+    .sort({ checkIn: 1 });
+
+  // Split into upcoming and past
+  const now = new Date();
+  const upcoming = bookings.filter((b) => b.status === "confirmed" && new Date(b.checkOut) >= now);
+  const past     = bookings.filter((b) => b.status === "cancelled" || new Date(b.checkOut) < now);
+
+  res.render("bookings/dashboard.ejs", { upcoming, past });
+};
+
+// GET /my-bookings — guest view (bookings I've made)
+module.exports.myBookings = async (req, res) => {
+  const bookings = await Booking.find({ guest: req.user._id })
+    .populate("listing", "title image price location")
+    .sort({ checkIn: 1 });
+
+  const now = new Date();
+  const upcoming = bookings.filter((b) => b.status === "confirmed" && new Date(b.checkOut) >= now);
+  const past     = bookings.filter((b) => b.status === "cancelled" || new Date(b.checkOut) < now);
+
+  res.render("bookings/myBookings.ejs", { upcoming, past });
+};

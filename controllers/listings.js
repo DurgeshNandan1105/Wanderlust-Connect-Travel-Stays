@@ -4,21 +4,23 @@ const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
 
 module.exports.index = async (req, res) => {
-    const { search } = req.query;
-    let allListings;
+    const { search, category } = req.query;
+    let filter = {};
+
     if (search && search.trim() !== "") {
-        allListings = await Listing.find({
-            $or: [
-                { title: { $regex: search, $options: "i" } },
-                { location: { $regex: search, $options: "i" } },
-                { country: { $regex: search, $options: "i" } }
-            ]
-        });
-    } else {
-        allListings = await Listing.find({});
+        filter.$or = [
+            { title: { $regex: search, $options: "i" } },
+            { location: { $regex: search, $options: "i" } },
+            { country: { $regex: search, $options: "i" } }
+        ];
     }
 
-    res.render("listings/index.ejs", { allListings, search });
+    if (category && category.trim() !== "") {
+        filter.category = category;
+    }
+
+    const allListings = await Listing.find(filter);
+    res.render("listings/index.ejs", { allListings, search: search || "", category: category || "" });
 };
 
 
@@ -50,17 +52,23 @@ module.exports.createListing = async (req, res) => {
 })
   .send();
   
-    let url = req.file.path;
-    let filename = req.file.filename;
-        const newListing = new Listing(req.body.listing);
-        newListing.owner = req.user._id;
-        newListing.image = {url,filename};
-        newListing.geometry = response.body.features[0].geometry;
-       let savedListing= await newListing.save();
-       console.log(savedListing);
-        req.flash("success","New Listing Created!");
-        res.redirect("/listings");
-    };
+    const files = req.files || [];
+    const newListing = new Listing(req.body.listing);
+    newListing.owner = req.user._id;
+    newListing.geometry = response.body.features[0].geometry;
+
+    if (files.length > 0) {
+      // First image as primary (backward compat)
+      newListing.image = { url: files[0].path, filename: files[0].filename };
+      // All images in the images array
+      newListing.images = files.map(f => ({ url: f.path, filename: f.filename }));
+    }
+
+    let savedListing = await newListing.save();
+    console.log(savedListing);
+    req.flash("success", "New Listing Created!");
+    res.redirect("/listings");
+};
 
 module.exports.renderEditForm = async (req, res) => {
         let { id } = req.params;
@@ -79,14 +87,17 @@ module.exports.renderEditForm = async (req, res) => {
 
     module.exports.updateListing = async (req, res) => {
         let { id } = req.params;
-       let listing =  await Listing.findByIdAndUpdate(id, req.body.listing);
-       if(typeof req.file !== "undefined"){
-        let url = req.file.path;
-        let filename = req.file.filename;
-        listing.image = {url, filename};
-        await listing.save();
-       }
-        req.flash("success","Listing updated!");
+        let listing = await Listing.findByIdAndUpdate(id, req.body.listing);
+        const files = req.files || [];
+        if (files.length > 0) {
+          // Replace primary image with first new upload
+          listing.image = { url: files[0].path, filename: files[0].filename };
+          // Append new images to the images array
+          const newImgs = files.map(f => ({ url: f.path, filename: f.filename }));
+          listing.images.push(...newImgs);
+          await listing.save();
+        }
+        req.flash("success", "Listing updated!");
         res.redirect(`/listings/${id}`);
     };
 

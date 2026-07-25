@@ -50,7 +50,7 @@
       <input class="form-control me-2 search-inp" type="search" 
       name="search"
       placeholder="Search destinations"
-      value="<%= search %>" />
+      value="<%= typeof search !== 'undefined' ? search : '' %>" />
       <button class="btn search-btn" type="submit">
         <i class="fa-solid fa-magnifying-glass"></i>Search</button>
     </form>
@@ -63,6 +63,8 @@
             <a class="nav-link"  href="/Signup"><b>SignUp</b></a>
         <a class="nav-link" href="/login"><b>Log in</b></a><% } %>
         <% if(currUser) { %>
+        <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
+        <a class="nav-link" href="/bookings">📋 Dashboard</a>
         <a class="nav-link" href="/logout"><b>Log out</b></a> <% } %>
       </div>
     </div>

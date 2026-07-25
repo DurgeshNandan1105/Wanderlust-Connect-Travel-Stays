@@ -1,150 +1,211 @@
 <% layout("/layouts/boilerplate") %>
+<% category = (typeof category !== 'undefined') ? category : ''; %>
+<% search = (typeof search !== 'undefined') ? search : ''; %>
 <style>
   #filters {
-    display:flex;
+    display: flex;
     flex-wrap: nowrap;
     align-items: center;
   }
-  .filter{
+
+  .filter {
     text-align: center;
     margin-right: 2rem;
     margin-top: 2rem;
-     color: var(--bs-body-color);
-  opacity: 0.75;
+    color: var(--bs-body-color);
+    opacity: 0.75;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    position: relative;
+    padding-bottom: 4px;
   }
-  .filter:hover{
+
+  .filter:hover {
     opacity: 1;
     cursor: pointer;
+    transform: translateY(-2px);
+    color: var(--bs-body-color);
+    text-decoration: none;
   }
+
   .filter p {
     font-size: 0.8rem;
+    margin-top: 4px;
+    margin-bottom: 0;
+    white-space: nowrap;
   }
+
+  .filter i {
+    font-size: 1.2rem;
+  }
+
+  /* Active filter indicator */
+  .filter.active {
+    opacity: 1;
+    font-weight: 700;
+    color: var(--bs-body-color);
+  }
+
+  .filter.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 2px;
+    background-color: var(--bs-body-color);
+    border-radius: 2px;
+  }
+
+  .filter.active p {
+    font-weight: 700;
+  }
+
   .tax-info {
     display: none;
   }
+
   .tax-toggle {
-   border: 1px solid var(--bs-border-color);
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
     border-radius: 1rem;
     padding: 1rem;
     margin-left: auto;
     display: flex;
     align-items: center;
   }
+
   .tax-toggle .form-check {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
 
-.tax-toggle .form-check-label {
-  white-space: nowrap;   /* 🔒 keep sentence in one line */
-}
+  .tax-toggle .form-check-label {
+    white-space: nowrap;
+  }
 
-.tax-toggle {
-  min-width: 260px;      /* ✅ enough space for full sentence */
-  height: 3.25rem;       /* optional: same height as Mode */
-}
+  .tax-toggle {
+    min-width: 260px;
+    height: 3.25rem;
+  }
 
-.mode {
-      border: 1px solid var(--bs-border-color);
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
+  .mode {
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
     border-radius: 1rem;
     height: 3.25rem;
     padding: 1rem;
     margin-left: 1rem;
     display: flex;
     align-items: center;
-}
+  }
+
   @media (max-width: 576px) {
-  #filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none; /* Firefox */
+    #filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #filters::-webkit-scrollbar {
+      display: none;
+    }
+    .filter {
+      min-width: 70px;
+    }
+    .tax-toggle {
+      margin-left: 1rem;
+      min-width: 180px;
+    }
   }
-
-  #filters::-webkit-scrollbar {
-    display: none; /* Chrome */
-  }
-
-  .filter {
-    min-width: 70px;
-    
-  }
-
-  .tax-toggle {
-    margin-left: 1rem;
-    min-width: 180px;
-  }
-}
-
 </style>
-      <div id="filters">
-        <div class="filter">
-         <div><i class="fa-solid fa-fire"></i></div> 
-         <p>Trending</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-solid fa-bed"></i></div> </i>
-         <p>Rooms</p> 
-        </div>
-        <div class="filter">
-         <div><i class="fa-solid fa-mountain-city"></i></div> </i>
-         <p>Iconic cities</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-solid fa-mountain"></i></div> 
-         <p>Mountains</p> 
-        </div>
-        <div class="filter">
-         <div><i class="fa-brands fa-fort-awesome"></i></i></div> </i>
-         <p>Castles</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-solid fa-person-swimming"></i></div> 
-         <p>Amazing Pools</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-solid fa-campground"></i></i></div> </i>
-         <p>Camping</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-solid fa-cow"></i></div> 
-         <p>Farms</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-regular fa-snowflake"></i></div> 
-         <p>Arctic</p> 
-        </div>
-          <div class="filter">
-         <div><i class="fa-solid fa-igloo"></i></div> 
-         <p>Domes</p> 
-        </div>
-         <div class="filter">
-         <div><i class="fa-solid fa-ship"></i></div> 
-         <p>Boats</p> 
-        </div>
-        <div class="tax-toggle">
-        <div class="form-check-reverse form-switch">
-  <input class="form-check-input" type="checkbox" 
-  role="switch" 
-  id="switchCheckDefault">
-  <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+
+<div id="filters">
+  <a href="/listings" class="filter <%= category === '' ? 'active' : '' %>" id="filter-all" title="Show all">
+    <div><i class="fa-solid fa-globe"></i></div>
+    <p>All</p>
+  </a>
+  <a href="/listings?category=Trending" class="filter <%= category === 'Trending' ? 'active' : '' %>" id="filter-trending">
+    <div><i class="fa-solid fa-fire"></i></div>
+    <p>Trending</p>
+  </a>
+  <a href="/listings?category=Rooms" class="filter <%= category === 'Rooms' ? 'active' : '' %>" id="filter-rooms">
+    <div><i class="fa-solid fa-bed"></i></div>
+    <p>Rooms</p>
+  </a>
+  <a href="/listings?category=Iconic cities" class="filter <%= category === 'Iconic cities' ? 'active' : '' %>" id="filter-iconic-cities">
+    <div><i class="fa-solid fa-mountain-city"></i></div>
+    <p>Iconic cities</p>
+  </a>
+  <a href="/listings?category=Mountains" class="filter <%= category === 'Mountains' ? 'active' : '' %>" id="filter-mountains">
+    <div><i class="fa-solid fa-mountain"></i></div>
+    <p>Mountains</p>
+  </a>
+  <a href="/listings?category=Castles" class="filter <%= category === 'Castles' ? 'active' : '' %>" id="filter-castles">
+    <div><i class="fa-brands fa-fort-awesome"></i></div>
+    <p>Castles</p>
+  </a>
+  <a href="/listings?category=Amazing Pools" class="filter <%= category === 'Amazing Pools' ? 'active' : '' %>" id="filter-amazing-pools">
+    <div><i class="fa-solid fa-person-swimming"></i></div>
+    <p>Amazing Pools</p>
+  </a>
+  <a href="/listings?category=Camping" class="filter <%= category === 'Camping' ? 'active' : '' %>" id="filter-camping">
+    <div><i class="fa-solid fa-campground"></i></div>
+    <p>Camping</p>
+  </a>
+  <a href="/listings?category=Farms" class="filter <%= category === 'Farms' ? 'active' : '' %>" id="filter-farms">
+    <div><i class="fa-solid fa-cow"></i></div>
+    <p>Farms</p>
+  </a>
+  <a href="/listings?category=Arctic" class="filter <%= category === 'Arctic' ? 'active' : '' %>" id="filter-arctic">
+    <div><i class="fa-regular fa-snowflake"></i></div>
+    <p>Arctic</p>
+  </a>
+  <a href="/listings?category=Domes" class="filter <%= category === 'Domes' ? 'active' : '' %>" id="filter-domes">
+    <div><i class="fa-solid fa-igloo"></i></div>
+    <p>Domes</p>
+  </a>
+  <a href="/listings?category=Boats" class="filter <%= category === 'Boats' ? 'active' : '' %>" id="filter-boats">
+    <div><i class="fa-solid fa-ship"></i></div>
+    <p>Boats</p>
+  </a>
+
+  <div class="tax-toggle">
+    <div class="form-check-reverse form-switch">
+      <input class="form-check-input" type="checkbox"
+        role="switch"
+        id="switchCheckDefault">
+      <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+    </div>
+  </div>
+
+  <div class="mode">
+    <div class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" id="themeSwitch">
+      <label class="form-check-label" for="themeSwitch">Mode</label>
+    </div>
   </div>
 </div>
-<div class="mode">
-<div class="form-check form-switch">
-  <input class="form-check-input" type="checkbox" id="themeSwitch">
-  <label class="form-check-label" for="themeSwitch">Mode</label>
-</div>
-      </div>
-      </div>
+
+<% if (category) { %>
+  <div class="mt-3 d-flex align-items-center gap-2">
+    <span class="text-muted">Showing results for: <strong><%= category %></strong></span>
+    <a href="/listings" class="btn btn-sm btn-outline-secondary" style="border-radius:1rem;">✕ Clear filter</a>
+  </div>
+<% } %>
+
 <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
 
   <% if (!allListings || allListings.length === 0) { %>
-    <p class="text-center mt-4">No stays found — try another filter 😔</p>
+    <div class="col-12">
+      <p class="text-center mt-4">No stays found — try another filter 😔</p>
+    </div>
   <% } else { %>
 
     <% for (let listing of allListings) { %>
@@ -166,7 +227,6 @@
 
 </div>
 
-
 <script>
   let taxSwitch = document.getElementById("switchCheckDefault");
   taxSwitch.addEventListener("click",() => {
@@ -179,9 +239,4 @@
     }
    }
   });
-  </script>
-
-
-
-
-
+</script>

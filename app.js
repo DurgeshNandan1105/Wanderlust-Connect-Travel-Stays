@@ -20,6 +20,7 @@ const User = require("./models/user.js");
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const bookingRouter = require("./routes/booking.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -74,12 +75,39 @@ app.use((req,res,next)=>{
 
 app.use((req, res, next) => {
     res.locals.search = req.query.search || "";
+    res.locals.category = req.query.category || "";
     next();
 });
 
+app.use("/listings", bookingRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
-app.use("/",userRouter);
+app.use("/", userRouter);
+
+// Dashboard routes (standalone)
+const { isLoggedIn: isLoggedInMw } = require("./middleware.js");
+const wrapAsyncFn = require("./utils/wrapAsync.js");
+const bookingCtrl = require("./controllers/bookings.js");
+app.get("/bookings", isLoggedInMw, wrapAsyncFn(bookingCtrl.ownerDashboard));
+app.get("/my-bookings", isLoggedInMw, wrapAsyncFn(bookingCtrl.myBookings));
+
+// Owner notification middleware
+app.use((req, res, next) => {
+  if (req.session.ownerNotification && req.isAuthenticated()) {
+    const n = req.session.ownerNotification;
+    // Only show to the listing owner
+    const Listing = require("./models/listing");
+    Listing.findById(n.listingId).then((listing) => {
+      if (listing && listing.owner.equals(req.user._id)) {
+        req.flash("success",
+          `📅 New booking for "${n.listingTitle}"! Guest: @${n.guestName} | ${n.checkIn} → ${n.checkOut} (${n.nights} night${n.nights > 1 ? 's' : ''}) | ₹${n.totalPrice.toLocaleString('en-IN')}`
+        );
+        delete req.session.ownerNotification;
+      }
+    }).catch(() => {});
+  }
+  next();
+});
 
 app.get("/", (req, res) => {
   res.redirect("/listings");
@@ -95,7 +123,7 @@ app.get("/terms", (req, res) => {
 
 
 app.use((req, res) => {
-    res.status(404).render("error");
+    res.status(404).render("error", { message: "Page not found!" });
 }); 
 
 
@@ -103,7 +131,9 @@ app.use((err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
   }
-  const { statusCode = 500, message = "Something went wrong!" } = err;
+  console.error("[ERROR]", err); // log full error for debugging
+  const statusCode = err.statusCode || 500;
+  const message = err.message || "Something went wrong!";
   res.status(statusCode).render("error.ejs", { message });
 });
 

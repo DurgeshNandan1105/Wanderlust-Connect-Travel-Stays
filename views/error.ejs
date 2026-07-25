@@ -7,7 +7,7 @@
                 <h3 class="alert-heading mb-3">Error Occurred ❌</h3>
 
                 <p class="fs-5">
-                    <%= message || "Something went wrong!" %>
+                    <%= (typeof message !== 'undefined' ? message : 'Something went wrong!') %>
                 </p>
 
                 <hr>
