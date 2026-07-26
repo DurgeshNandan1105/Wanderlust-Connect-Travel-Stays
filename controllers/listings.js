@@ -1,4 +1,5 @@
 const Listing = require("../models/listing");
+const PromoBanner = require("../models/promoBanner");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
@@ -20,7 +21,8 @@ module.exports.index = async (req, res) => {
     }
 
     const allListings = await Listing.find(filter);
-    res.render("listings/index.ejs", { allListings, search: search || "", category: category || "" });
+    const banners = await PromoBanner.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
+    res.render("listings/index.ejs", { allListings, search: search || "", category: category || "", banners });
 };
 
 

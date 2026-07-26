@@ -52,7 +52,8 @@ body {
 
 .f-info{
     text-align: center;
-    height: 8rem;
+    min-height: 8rem;
+    height: auto;
      background-color: var(--bs-body-tertiary);
     color: var(--bs-body-color);
     display: flex;
@@ -121,7 +122,7 @@ body {
 /* MAP */
 #map { 
     height:400px;
-    width: 80vh;
+    width: 100%;
 }
 
 
@@ -131,4 +132,282 @@ body {
   margin: 2rem 0 1.5rem 0;
   background-color: var(--bs-border-color);
   opacity: 0.7;
+}
+
+/* ===== PROMO BANNER CAROUSEL ===== */
+.promo-carousel-wrapper {
+  margin: 1.5rem 0 0.5rem;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.promo-carousel .carousel-item {
+  overflow: hidden;
+}
+
+.promo-carousel .carousel-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: kenBurns 20s ease-in-out infinite alternate;
+}
+
+@keyframes kenBurns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
+
+.promo-slide-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.15) 50%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  padding: 2rem 2.5rem;
+}
+
+.promo-slide-content {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 1.25rem 1.75rem;
+  max-width: 480px;
+  color: #fff;
+}
+
+.promo-slide-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.3rem;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.promo-slide-subtitle {
+  font-size: 0.95rem;
+  font-weight: 400;
+  opacity: 0.9;
+  margin-bottom: 0.75rem;
+}
+
+.promo-slide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, #fe424d, #ff6b6b);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.promo-slide-btn:hover {
+  background: linear-gradient(135deg, #ff6b6b, #fe424d);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(254, 66, 77, 0.4);
+}
+
+.promo-discount-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #fe424d, #ff7eb3);
+  color: #fff;
+  padding: 0.5rem 1.1rem;
+  border-radius: 30px;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(254, 66, 77, 0.45);
+  animation: badgePulse 2s ease-in-out infinite;
+  z-index: 5;
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Carousel controls */
+.promo-carousel .carousel-control-prev,
+.promo-carousel .carousel-control-next {
+  width: 44px;
+  height: 44px;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border-radius: 50%;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.promo-carousel-wrapper:hover .carousel-control-prev,
+.promo-carousel-wrapper:hover .carousel-control-next {
+  opacity: 1;
+}
+
+.promo-carousel .carousel-control-prev { left: 16px; }
+.promo-carousel .carousel-control-next { right: 16px; }
+
+.promo-carousel .carousel-control-prev:hover,
+.promo-carousel .carousel-control-next:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.promo-carousel .carousel-control-prev-icon,
+.promo-carousel .carousel-control-next-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Carousel indicators */
+.promo-carousel .carousel-indicators {
+  bottom: 12px;
+  margin-bottom: 0;
+}
+
+.promo-carousel .carousel-indicators [data-bs-target] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+  margin: 0 4px;
+}
+
+.promo-carousel .carousel-indicators .active {
+  background: #fff;
+  width: 24px;
+  border-radius: 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .promo-slide-overlay {
+    padding: 1.25rem;
+  }
+
+  .promo-slide-content {
+    padding: 1rem 1.25rem;
+  }
+
+  .promo-slide-title {
+    font-size: 1.15rem;
+  }
+
+  .promo-slide-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .promo-discount-badge {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.85rem;
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .promo-slide-content {
+    padding: 0.75rem 1rem;
+  }
+
+  .promo-slide-title {
+    font-size: 1rem;
+  }
+
+  .promo-slide-btn {
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+  }
+}
+
+/* ===== GLOBAL RESPONSIVE FIXES ===== */
+@media (max-width: 576px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .navbar {
+    height: auto;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .navbar-brand {
+    font-size: 1.4rem;
+  }
+
+  .search-inp {
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .card-img-top {
+    height: auto !important;
+    max-height: 15rem;
+  }
+
+  .show-img {
+    height: auto;
+    max-height: 15rem;
+  }
+
+  #map {
+    height: 250px;
+  }
+
+  .f-info {
+    flex-direction: column;
+    padding: 1rem;
+    gap: 0.5rem;
+  }
+
+  .f-info-links a {
+    font-size: 0.85rem;
+    margin: 0 0.3rem;
+  }
+
+  .booking-img {
+    width: 70px;
+    height: 55px;
+  }
+
+  .night-badge {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .show-card {
+    margin: 0;
+  }
+
+  #map {
+    height: 300px;
+  }
 }

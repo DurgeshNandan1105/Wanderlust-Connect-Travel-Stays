@@ -21,6 +21,7 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const bookingRouter = require("./routes/booking.js");
+const promoBannerRouter = require("./routes/promoBanner.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -73,6 +74,17 @@ app.use((req,res,next)=>{
     next();
 });
 
+// Check if logged-in user is a listing owner (for navbar visibility)
+const Listing = require("./models/listing");
+app.use(async (req, res, next) => {
+    res.locals.isListingOwner = false;
+    if (req.isAuthenticated()) {
+        const ownsListing = await Listing.exists({ owner: req.user._id });
+        res.locals.isListingOwner = !!ownsListing;
+    }
+    next();
+});
+
 app.use((req, res, next) => {
     res.locals.search = req.query.search || "";
     res.locals.category = req.query.category || "";
@@ -83,6 +95,7 @@ app.use("/listings", bookingRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
+app.use("/promo-banners", promoBannerRouter);
 
 // Dashboard routes (standalone)
 const { isLoggedIn: isLoggedInMw } = require("./middleware.js");

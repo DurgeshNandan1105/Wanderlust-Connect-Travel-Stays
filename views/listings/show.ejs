@@ -11,12 +11,17 @@
 <div class="row mt-3">
 
   <!-- Title -->
-  <div class="col-8 offset-2 text-center">
+  <style>
+    @media (max-width: 767px) {
+      .resp-img { height: 15rem !important; }
+    }
+  </style>
+  <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 text-center">
     <h3><%= listing.title %></h3>
   </div>
 
   <!-- Listing Card -->
-  <div class="col-8 offset-2 mt-3">
+  <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 mt-3">
     <div class="card show-card listing-card mx-auto" style="overflow:hidden; border-radius:1rem;">
 
       <%
@@ -28,7 +33,7 @@
 
       <% if (allImgs.length === 1) { %>
         <!-- Single image — no carousel needed -->
-        <img src="<%= allImgs[0].url %>" class="card-img-top show-img" alt="listing image"
+        <img src="<%= allImgs[0].url %>" class="card-img-top show-img resp-img" alt="listing image"
           style="width:100%; height:22rem; object-fit:cover;" />
 
       <% } else if (allImgs.length > 1) { %>
@@ -48,7 +53,7 @@
           <div class="carousel-inner">
             <% for (let i = 0; i < allImgs.length; i++) { %>
               <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
-                <img src="<%= allImgs[i].url %>" class="d-block w-100" alt="listing image <%= i+1 %>"
+                <img src="<%= allImgs[i].url %>" class="d-block w-100 resp-img" alt="listing image <%= i+1 %>"
                   style="height:22rem; object-fit:cover;" />
                 <div class="carousel-caption d-none d-md-block" style="background:rgba(0,0,0,0.35); border-radius:0.5rem; padding:4px 10px;">
                   <small><%= i + 1 %> / <%= allImgs.length %> photos</small>
@@ -95,7 +100,7 @@
 
 
   <!-- ====== BOOKING WIDGET ====== -->
-  <div class="col-8 offset-2 my-4">
+  <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 my-4">
     <div class="card border-0 shadow-sm p-4" style="border-radius:1.2rem;">
 
       <% if (!currUser) { %>
@@ -168,7 +173,7 @@
 
   <!-- Edit / Delete (Owner only) -->
   <% if (currUser && listing.owner._id.equals(currUser._id)) { %>
-    <div class="col-8 offset-2 d-flex justify-content-center gap-3 my-3">
+    <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 d-flex justify-content-center gap-3 my-3">
       <a href="/listings/<%= listing._id %>/edit" class="btn btn-danger">Edit</a>
       <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
         <button class="btn btn-dark">Delete</button>
@@ -177,7 +182,7 @@
   <% } %>
 
   <!-- Review Section -->
-  <div class="col-8 offset-2 mb-3">
+  <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 mb-3">
  
 
     <!-- Leave Review (NOT owner) -->
@@ -248,7 +253,7 @@
     <div class="row">
          <p><b>All Reviews</b></p>
       <% for (let review of listing.reviews) { %>
-        <div class="card col-5 ms-3 mb-3">
+        <div class="card col-12 col-md-5 ms-md-3 mb-3">
             <div class="card-body">
               <h5 class="card-title">@<%= review.author.username %></h5>
               
@@ -273,7 +278,7 @@
     </div>
       <% } %>
     </div>
-    <div class="col-8 offset-3 mb-3">
+    <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 mb-3">
       <h3>Where you'll be</h3>
       <div id="map"></div>
   </div>

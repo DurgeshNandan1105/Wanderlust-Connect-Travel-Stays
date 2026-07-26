@@ -1,17 +1,81 @@
 <% layout("/layouts/boilerplate") %>
 <% category = (typeof category !== 'undefined') ? category : ''; %>
 <% search = (typeof search !== 'undefined') ? search : ''; %>
+<% const promoBanners = (typeof banners !== 'undefined') ? banners : []; %>
+
+<% if (promoBanners.length > 0) { %>
+<div class="promo-carousel-wrapper">
+  <div id="promoCarousel" class="carousel slide promo-carousel" data-bs-ride="carousel" data-bs-interval="4500">
+
+    <!-- Indicators -->
+    <% if (promoBanners.length > 1) { %>
+    <div class="carousel-indicators">
+      <% promoBanners.forEach((b, i) => { %>
+        <button type="button" data-bs-target="#promoCarousel" data-bs-slide-to="<%= i %>"
+          class="<%= i === 0 ? 'active' : '' %>" aria-label="Slide <%= i + 1 %>"></button>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <!-- Slides -->
+    <div class="carousel-inner">
+      <% promoBanners.forEach((banner, idx) => { %>
+        <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
+          <img src="<%= banner.image.url %>" alt="<%= banner.title %>" />
+
+          <% if (banner.discountBadge) { %>
+            <span class="promo-discount-badge"><%= banner.discountBadge %></span>
+          <% } %>
+
+          <div class="promo-slide-overlay">
+            <div class="promo-slide-content">
+              <div class="promo-slide-title"><%= banner.title %></div>
+              <% if (banner.subtitle) { %>
+                <div class="promo-slide-subtitle"><%= banner.subtitle %></div>
+              <% } %>
+              <a href="<%= banner.link || '/listings' %>" class="promo-slide-btn">
+                Explore Now <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+
+    <!-- Controls -->
+    <% if (promoBanners.length > 1) { %>
+    <button class="carousel-control-prev" type="button" data-bs-target="#promoCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#promoCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+    <% } %>
+
+  </div>
+</div>
+<% } %>
+
 <style>
   #filters {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  #filters::-webkit-scrollbar {
+    display: none;
   }
 
   .filter {
     text-align: center;
-    margin-right: 2rem;
-    margin-top: 2rem;
+    margin-right: 1.5rem;
+    margin-top: 1.5rem;
     color: var(--bs-body-color);
     opacity: 0.75;
     text-decoration: none;
@@ -21,6 +85,7 @@
     transition: opacity 0.2s ease, transform 0.2s ease;
     position: relative;
     padding-bottom: 4px;
+    flex-shrink: 0;
   }
 
   .filter:hover {
@@ -32,17 +97,16 @@
   }
 
   .filter p {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     margin-top: 4px;
     margin-bottom: 0;
     white-space: nowrap;
   }
 
   .filter i {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
   }
 
-  /* Active filter indicator */
   .filter.active {
     opacity: 1;
     font-weight: 700;
@@ -74,25 +138,23 @@
     background-color: var(--bs-body-bg);
     color: var(--bs-body-color);
     border-radius: 1rem;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     margin-left: auto;
     display: flex;
     align-items: center;
+    flex-shrink: 0;
+    height: 3rem;
   }
 
   .tax-toggle .form-check {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
 
   .tax-toggle .form-check-label {
     white-space: nowrap;
-  }
-
-  .tax-toggle {
-    min-width: 260px;
-    height: 3.25rem;
+    font-size: 0.85rem;
   }
 
   .mode {
@@ -100,28 +162,52 @@
     background-color: var(--bs-body-bg);
     color: var(--bs-body-color);
     border-radius: 1rem;
-    height: 3.25rem;
-    padding: 1rem;
-    margin-left: 1rem;
+    height: 3rem;
+    padding: 0.75rem 1rem;
+    margin-left: 0.75rem;
     display: flex;
     align-items: center;
+    flex-shrink: 0;
   }
 
-  @media (max-width: 576px) {
-    #filters {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    #filters::-webkit-scrollbar {
-      display: none;
-    }
+  /* Mobile: hide tax/mode toggles, compact filters */
+  @media (max-width: 767.98px) {
     .filter {
-      min-width: 70px;
+      margin-right: 1rem;
+      margin-top: 1rem;
+      min-width: 55px;
     }
+
+    .filter p {
+      font-size: 0.68rem;
+    }
+
+    .filter i {
+      font-size: 1rem;
+    }
+
+    .tax-toggle,
+    .mode {
+      display: none !important;
+    }
+
+    .listing-card img {
+      height: 14rem !important;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 991.98px) {
     .tax-toggle {
-      margin-left: 1rem;
-      min-width: 180px;
+      min-width: auto;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .tax-toggle .form-check-label {
+      font-size: 0.78rem;
+    }
+
+    .filter {
+      margin-right: 1.2rem;
     }
   }
 </style>
@@ -200,7 +286,7 @@
   </div>
 <% } %>
 
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 mt-3 g-4">
 
   <% if (!allListings || allListings.length === 0) { %>
     <div class="col-12">
@@ -209,18 +295,20 @@
   <% } else { %>
 
     <% for (let listing of allListings) { %>
-      <a href="/listings/<%= listing._id %>" class="listing-link">
-        <div class="card col listing-card">
-          <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 20rem" />
-          <div class="card-body">
-            <p class="card-text">
-              <b><%= listing.title %></b><br/>
-              ₹ <%= listing.price.toLocaleString("en-IN") %> / night
-              <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
-            </p>
+      <div class="col">
+        <a href="/listings/<%= listing._id %>" class="listing-link">
+          <div class="card listing-card h-100">
+            <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 20rem" />
+            <div class="card-body">
+              <p class="card-text">
+                <b><%= listing.title %></b><br/>
+                ₹ <%= listing.price.toLocaleString("en-IN") %> / night
+                <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
+              </p>
+            </div>
           </div>
-        </div>
-      </a>
+        </a>
+      </div>
     <% } %>
 
   <% } %>
@@ -229,14 +317,16 @@
 
 <script>
   let taxSwitch = document.getElementById("switchCheckDefault");
-  taxSwitch.addEventListener("click",() => {
-   let taxInfo = document.getElementsByClassName("tax-info");
-   for(info of taxInfo) {
-    if(info.style.display != "inline") {
-      info.style.display = "inline";
-    } else{
-     info.style.display = "none";
-    }
-   }
-  });
+  if (taxSwitch) {
+    taxSwitch.addEventListener("click",() => {
+     let taxInfo = document.getElementsByClassName("tax-info");
+     for(info of taxInfo) {
+      if(info.style.display != "inline") {
+        info.style.display = "inline";
+      } else{
+       info.style.display = "none";
+      }
+     }
+    });
+  }
 </script>
