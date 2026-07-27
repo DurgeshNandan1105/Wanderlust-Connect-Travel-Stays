@@ -18,6 +18,16 @@
   </style>
   <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 text-center">
     <h3><%= listing.title %></h3>
+    <% if (listing.approvalStatus === 'pending') { %>
+      <div class="alert alert-warning py-2 px-3 d-inline-block" style="border-radius: 20px; font-size: 0.9rem;">
+        <i class="fa-solid fa-clock"></i> This listing is <strong>pending approval</strong>
+      </div>
+    <% } else if (listing.approvalStatus === 'rejected') { %>
+      <div class="alert alert-danger py-2 px-3 d-inline-block" style="border-radius: 20px; font-size: 0.9rem;">
+        <i class="fa-solid fa-circle-xmark"></i> This listing was <strong>rejected</strong>
+        <% if (listing.approvalNote) { %> — <%= listing.approvalNote %><% } %>
+      </div>
+    <% } %>
   </div>
 
   <!-- Listing Card -->
@@ -87,7 +97,11 @@
       <% } %>
 
       <div class="card-body">
-        <p class="card-text">Owned by <i><%= listing.owner.username %></i></p>
+        <p class="card-text">Owned by <i><%= listing.owner.username %></i>
+          <% if (listing.owner.isVerifiedHost) { %>
+            <span style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 12px; font-weight: 600; margin-left: 0.3rem;">✅ Verified Host</span>
+          <% } %>
+        </p>
         <p class="card-text"><i><%= listing.description %></i></p>
         <p>
           <strong>Price:</strong> ₹<%= listing.price.toLocaleString("en-IN") %> <br>

@@ -22,6 +22,8 @@ const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const bookingRouter = require("./routes/booking.js");
 const promoBannerRouter = require("./routes/promoBanner.js");
+const adminRouter = require("./routes/admin.js");
+const hostAppRouter = require("./routes/hostApplication.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -67,21 +69,20 @@ passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
+// Ban check middleware — block banned users before any page loads
+const { isNotBanned } = require("./middleware.js");
+app.use(isNotBanned);
+
 app.use((req,res,next)=>{
     res.locals.success = req.flash("success"); 
     res.locals.error = req.flash("error"); 
     res.locals.currUser = req.user;
-    next();
-});
-
-// Check if logged-in user is a listing owner (for navbar visibility)
-const Listing = require("./models/listing");
-app.use(async (req, res, next) => {
-    res.locals.isListingOwner = false;
-    if (req.isAuthenticated()) {
-        const ownsListing = await Listing.exists({ owner: req.user._id });
-        res.locals.isListingOwner = !!ownsListing;
-    }
+    // Role-based template helpers
+    res.locals.isAdmin = req.isAuthenticated() && req.user && req.user.role === "admin";
+    res.locals.isHost = req.isAuthenticated() && req.user && (req.user.role === "host" || req.user.role === "admin");
+    res.locals.isVerifiedHost = req.isAuthenticated() && req.user && req.user.isVerifiedHost;
+    res.locals.userRole = req.isAuthenticated() && req.user ? req.user.role : "guest";
+    res.locals.hostApplicationStatus = req.isAuthenticated() && req.user && req.user.hostApplication ? req.user.hostApplication.status : "none";
     next();
 });
 
@@ -96,6 +97,8 @@ app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 app.use("/promo-banners", promoBannerRouter);
+app.use("/admin", adminRouter);
+app.use("/", hostAppRouter);
 
 // Dashboard routes (standalone)
 const { isLoggedIn: isLoggedInMw } = require("./middleware.js");

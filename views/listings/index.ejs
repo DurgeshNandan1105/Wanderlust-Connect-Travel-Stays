@@ -297,7 +297,25 @@
     <% for (let listing of allListings) { %>
       <div class="col">
         <a href="/listings/<%= listing._id %>" class="listing-link">
-          <div class="card listing-card h-100">
+          <div class="card listing-card h-100" style="position: relative;">
+            <% if (listing.approvalStatus && listing.approvalStatus !== 'approved') { %>
+              <div style="position: absolute; top: 10px; left: 10px; z-index: 2;">
+                <% if (listing.approvalStatus === 'pending') { %>
+                  <span class="badge bg-warning text-dark" style="font-size: 0.75rem; border-radius: 12px; padding: 0.3rem 0.6rem;">
+                    <i class="fa-solid fa-clock"></i> Pending
+                  </span>
+                <% } else if (listing.approvalStatus === 'rejected') { %>
+                  <span class="badge bg-danger" style="font-size: 0.75rem; border-radius: 12px; padding: 0.3rem 0.6rem;">
+                    <i class="fa-solid fa-circle-xmark"></i> Rejected
+                  </span>
+                <% } %>
+              </div>
+            <% } %>
+            <% if (listing.owner && listing.owner.isVerifiedHost) { %>
+              <div style="position: absolute; top: 10px; right: 10px; z-index: 2;">
+                <span style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 0.65rem; padding: 0.2rem 0.5rem; border-radius: 12px; font-weight: 600;">✅ Verified</span>
+              </div>
+            <% } %>
             <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 20rem" />
             <div class="card-body">
               <p class="card-text">
@@ -308,6 +326,16 @@
             </div>
           </div>
         </a>
+        <% if (typeof isAdmin !== 'undefined' && isAdmin && listing.approvalStatus === 'pending') { %>
+          <div class="d-flex gap-1 mt-1 justify-content-center">
+            <form method="POST" action="/admin/listings/<%= listing._id %>/approve" style="display:inline;">
+              <button class="btn btn-sm btn-success" style="border-radius: 15px; font-size: 0.75rem;">✅ Approve</button>
+            </form>
+            <form method="POST" action="/admin/listings/<%= listing._id %>/reject" style="display:inline;">
+              <button class="btn btn-sm btn-outline-danger" style="border-radius: 15px; font-size: 0.75rem;">❌ Reject</button>
+            </form>
+          </div>
+        <% } %>
       </div>
     <% } %>
 

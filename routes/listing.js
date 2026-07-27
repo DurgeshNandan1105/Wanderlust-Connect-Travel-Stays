@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const wrapAsync = require("../utils/wrapAsync.js");
-const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
+const { isLoggedIn, isOwner, isApprovedHost, isAdminOrOwner, validateListing } = require("../middleware.js");
 const listingController = require("../controllers/listings.js");
 
 const multer = require("multer");
@@ -14,6 +14,7 @@ router
     .get(wrapAsync(listingController.index))
     .post(
         isLoggedIn,
+        isApprovedHost,
         upload.array("images", 5),
         validateListing,
         wrapAsync(listingController.createListing)
@@ -22,6 +23,7 @@ router
 router.get(
     "/new",
     isLoggedIn,
+    isApprovedHost,
     listingController.renderNewForm
 );
 
@@ -32,21 +34,21 @@ router
     )
     .put(
         isLoggedIn,
-        isOwner,
+        isAdminOrOwner,
         upload.array("images", 5),
         validateListing,
         wrapAsync(listingController.updateListing)
     )
     .delete(
         isLoggedIn,
-        isOwner,
+        isAdminOrOwner,
         wrapAsync(listingController.destroyListing)
     );
 
 router.get(
     "/:id/edit",
     isLoggedIn,
-    isOwner,
+    isAdminOrOwner,
     wrapAsync(listingController.renderEditForm)
 );
 

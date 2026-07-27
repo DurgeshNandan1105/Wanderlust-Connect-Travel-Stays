@@ -1,0 +1,211 @@
+<% layout("/layouts/boilerplate")%>
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="fa-solid fa-gauge me-2 text-primary"></i>Admin Dashboard</h2>
+        <div class="d-flex gap-2">
+            <a href="/admin/host-applications" class="btn btn-outline-primary"><i class="fa-solid fa-clipboard-user me-2"></i>Review Applications</a>
+            <a href="/admin/listings" class="btn btn-outline-success"><i class="fa-solid fa-list-check me-2"></i>Manage Listings</a>
+            <a href="/admin/users" class="btn btn-outline-dark dark-mode-outline"><i class="fa-solid fa-users-gear me-2"></i>Manage Users</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary bg-gradient text-white shadow-sm h-100 border-0 rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.85rem;">Total Users</p>
+                            <h3 class="fw-bold mb-0"><%= totalUsers %></h3>
+                        </div>
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="fa-solid fa-users fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success bg-gradient text-white shadow-sm h-100 border-0 rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.85rem;">Active Hosts</p>
+                            <h3 class="fw-bold mb-0"><%= totalHosts %></h3>
+                        </div>
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="fa-solid fa-house-user fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning bg-gradient text-dark shadow-sm h-100 border-0 rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-dark-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.85rem;">Pending Apps</p>
+                            <h3 class="fw-bold mb-0"><%= pendingApplications %></h3>
+                        </div>
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="fa-solid fa-file-signature fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info bg-gradient text-white shadow-sm h-100 border-0 rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.85rem;">Total Revenue</p>
+                            <h3 class="fw-bold mb-0">₹<%= totalRevenue.toLocaleString('en-IN') %></h3>
+                        </div>
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="fa-solid fa-indian-rupee-sign fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card bg-secondary bg-gradient text-white shadow-sm h-100 border-0 rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.85rem;">Pending Listings</p>
+                            <h3 class="fw-bold mb-0"><%= pendingListings %> / <%= totalListings %></h3>
+                        </div>
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="fa-solid fa-building-circle-exclamation fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-danger bg-gradient text-white shadow-sm h-100 border-0 rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.85rem;">Total Bookings</p>
+                            <h3 class="fw-bold mb-0"><%= totalBookings %></h3>
+                        </div>
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="fa-solid fa-calendar-check fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100 bg-body-tertiary">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-address-card me-2 text-primary"></i>Recent Applications</h5>
+                    <a href="/admin/host-applications" class="text-decoration-none small fw-semibold">View All</a>
+                </div>
+                <div class="card-body px-4 pb-4 pt-2">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-secondary fw-semibold border-0">Applicant</th>
+                                    <th class="text-secondary fw-semibold border-0">Date</th>
+                                    <th class="text-secondary fw-semibold border-0 text-end">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="border-top-0">
+                                <% if(recentApplications && recentApplications.length > 0) { %>
+                                    <% for(let app of recentApplications) { %>
+                                        <tr>
+                                            <td class="border-bottom-0">
+                                                <div class="fw-bold"><%= app.applicant.username %></div>
+                                                <div class="text-muted small"><%= app.applicant.email %></div>
+                                            </td>
+                                            <td class="border-bottom-0 text-muted small">
+                                                <%= new Date(app.appliedAt).toLocaleDateString('en-IN') %>
+                                            </td>
+                                            <td class="border-bottom-0 text-end">
+                                                <% if(app.status === 'pending') { %>
+                                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fa-solid fa-hourglass-half me-1"></i>Pending</span>
+                                                <% } else if(app.status === 'approved') { %>
+                                                    <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fa-solid fa-check me-1"></i>Approved</span>
+                                                <% } else if(app.status === 'rejected') { %>
+                                                    <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fa-solid fa-xmark me-1"></i>Rejected</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-info px-3 py-2 rounded-pill"><%= app.status %></span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% } %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4 border-0">No recent applications</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100 bg-body-tertiary">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-house-circle-check me-2 text-success"></i>Recent Listings</h5>
+                    <a href="/admin/listings" class="text-decoration-none small fw-semibold">View All</a>
+                </div>
+                <div class="card-body px-4 pb-4 pt-2">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-secondary fw-semibold border-0">Listing</th>
+                                    <th class="text-secondary fw-semibold border-0">Host</th>
+                                    <th class="text-secondary fw-semibold border-0 text-end">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="border-top-0">
+                                <% if(recentListings && recentListings.length > 0) { %>
+                                    <% for(let listing of recentListings) { %>
+                                        <tr>
+                                            <td class="border-bottom-0">
+                                                <div class="fw-bold text-truncate" style="max-width: 150px;" title="<%= listing.title %>"><%= listing.title %></div>
+                                                <div class="text-muted small"><%= new Date(listing.createdAt).toLocaleDateString('en-IN') %></div>
+                                            </td>
+                                            <td class="border-bottom-0 text-muted small">
+                                                <i class="fa-regular fa-user me-1"></i><%= listing.owner.username %>
+                                            </td>
+                                            <td class="border-bottom-0 text-end">
+                                                <% if(listing.approvalStatus === 'pending') { %>
+                                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fa-solid fa-hourglass-half me-1"></i>Pending</span>
+                                                <% } else if(listing.approvalStatus === 'approved') { %>
+                                                    <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fa-solid fa-check me-1"></i>Approved</span>
+                                                <% } else if(listing.approvalStatus === 'rejected') { %>
+                                                    <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fa-solid fa-xmark me-1"></i>Rejected</span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% } %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4 border-0">No recent listings</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

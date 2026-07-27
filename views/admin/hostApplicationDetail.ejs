@@ -1,0 +1,234 @@
+<% layout("/layouts/boilerplate")%>
+
+<div class="container mt-4 mb-5">
+    <div class="mb-4">
+        <a href="/admin/host-applications" class="text-decoration-none text-muted mb-2 d-inline-block hover-primary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Applications
+        </a>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <h2 class="fw-bold mb-0">Application Details</h2>
+            <div>
+                <% if(application.status === 'pending') { %>
+                    <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-hourglass-half me-2"></i>Pending Review</span>
+                <% } else if(application.status === 'under_review') { %>
+                    <span class="badge bg-info px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-magnifying-glass me-2"></i>Under Review</span>
+                <% } else if(application.status === 'approved') { %>
+                    <span class="badge bg-success px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-check me-2"></i>Approved</span>
+                <% } else if(application.status === 'rejected') { %>
+                    <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-xmark me-2"></i>Rejected</span>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Info & Action -->
+        <div class="col-lg-4">
+            <!-- Applicant Info Card -->
+            <div class="card shadow-sm border-0 rounded-4 mb-4 bg-body-tertiary">
+                <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 px-4">
+                    <h5 class="fw-bold"><i class="fa-solid fa-user-circle me-2 text-primary"></i>Applicant Info</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="text-muted small fw-semibold text-uppercase">Username</label>
+                        <div class="fw-bold fs-5"><%= application.applicant.username %></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small fw-semibold text-uppercase">Email Address</label>
+                        <div><a href="mailto:<%= application.applicant.email %>" class="text-decoration-none"><%= application.applicant.email %></a></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small fw-semibold text-uppercase">Phone Number</label>
+                        <div><%= application.applicant.phone || 'Not provided' %></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small fw-semibold text-uppercase">Applied On</label>
+                        <div><%= new Date(application.appliedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) %></div>
+                    </div>
+                    <div>
+                        <label class="text-muted small fw-semibold text-uppercase">ID Type</label>
+                        <div><span class="badge bg-secondary text-uppercase"><%= application.idType %></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Actions or Result -->
+            <% if(application.status === 'pending' || application.status === 'under_review') { %>
+                <div class="card shadow-sm border-0 rounded-4 bg-body-tertiary">
+                    <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 px-4">
+                        <h5 class="fw-bold"><i class="fa-solid fa-gavel me-2 text-warning"></i>Review Action</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <ul class="nav nav-pills nav-fill mb-3 bg-body-secondary p-1 rounded-3" id="pills-tab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active rounded-3 text-success fw-bold" id="pills-approve-tab" data-bs-toggle="pill" data-bs-target="#pills-approve" type="button" role="tab">Approve</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link rounded-3 text-danger fw-bold" id="pills-reject-tab" data-bs-toggle="pill" data-bs-target="#pills-reject" type="button" role="tab">Reject</button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="pills-tabContent">
+                            <!-- Approve Form -->
+                            <div class="tab-pane fade show active" id="pills-approve" role="tabpanel">
+                                <form action="/admin/host-applications/<%= application._id %>/approve" method="POST" class="needs-validation" novalidate>
+                                    <div class="mb-3">
+                                        <label for="approveNotes" class="form-label fw-semibold">Admin Notes (Optional)</label>
+                                        <textarea class="form-control bg-body" id="approveNotes" name="adminNotes" rows="3" placeholder="Internal notes about approval..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100 fw-bold rounded-pill shadow-sm"><i class="fa-solid fa-check-circle me-2"></i>Confirm Approval</button>
+                                </form>
+                            </div>
+                            
+                            <!-- Reject Form -->
+                            <div class="tab-pane fade" id="pills-reject" role="tabpanel">
+                                <form action="/admin/host-applications/<%= application._id %>/reject" method="POST" class="needs-validation" novalidate>
+                                    <div class="mb-3">
+                                        <label for="rejectionReason" class="form-label fw-semibold">Rejection Reason <span class="text-danger">*</span></label>
+                                        <textarea class="form-control bg-body" id="rejectionReason" name="rejectionReason" rows="3" placeholder="Explain why the application is rejected (visible to user)..." required></textarea>
+                                        <div class="invalid-feedback">Please provide a reason for rejection.</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="rejectNotes" class="form-label fw-semibold">Admin Notes (Optional)</label>
+                                        <textarea class="form-control bg-body" id="rejectNotes" name="adminNotes" rows="2" placeholder="Internal notes..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger w-100 fw-bold rounded-pill shadow-sm"><i class="fa-solid fa-ban me-2"></i>Confirm Rejection</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="card shadow-sm border-0 rounded-4 bg-body-tertiary">
+                    <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 px-4">
+                        <h5 class="fw-bold"><i class="fa-solid fa-clipboard-check me-2 text-info"></i>Review Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label class="text-muted small fw-semibold text-uppercase">Reviewed By</label>
+                            <div class="fw-bold"><i class="fa-solid fa-user-shield me-2 text-secondary"></i><%= application.reviewedBy ? application.reviewedBy.username : 'Unknown Admin' %></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small fw-semibold text-uppercase">Reviewed On</label>
+                            <div><%= application.reviewedAt ? new Date(application.reviewedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A' %></div>
+                        </div>
+                        
+                        <% if(application.adminNotes) { %>
+                            <div class="mb-3">
+                                <label class="text-muted small fw-semibold text-uppercase">Internal Admin Notes</label>
+                                <div class="p-3 bg-warning bg-opacity-10 border border-warning-subtle rounded-3 small">
+                                    <%= application.adminNotes %>
+                                </div>
+                            </div>
+                        <% } %>
+                        
+                        <% if(application.status === 'rejected' && application.rejectionReason) { %>
+                            <div>
+                                <label class="text-muted small fw-semibold text-uppercase">Reason Provided to User</label>
+                                <div class="p-3 bg-danger bg-opacity-10 border border-danger-subtle rounded-3 text-danger small">
+                                    <%= application.rejectionReason %>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Right Column: Documents -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 h-100 bg-body-tertiary">
+                <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 px-4">
+                    <h5 class="fw-bold"><i class="fa-solid fa-file-contract me-2 text-primary"></i>Submitted Documents</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <h6 class="fw-bold mb-3 text-secondary border-bottom pb-2">Identity Verification</h6>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-body shadow-sm">
+                                <div class="card-body p-2 text-center">
+                                    <p class="fw-semibold mb-2 mt-1 small">Government ID (<%= application.idType %>)</p>
+                                    <% if(application.governmentId && application.governmentId.url) { %>
+                                        <a href="<%= application.governmentId.url %>" target="_blank" class="d-block rounded-3 overflow-hidden position-relative" style="height: 200px; background-color: #f8f9fa;">
+                                            <img src="<%= application.governmentId.url %>" alt="Gov ID" class="img-fluid w-100 h-100 object-fit-contain">
+                                            <div class="position-absolute top-50 start-50 translate-middle bg-dark bg-opacity-50 text-white rounded-circle p-3 opacity-0 hover-opacity-100 transition-all">
+                                                <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                                            </div>
+                                        </a>
+                                    <% } else { %>
+                                        <div class="d-flex align-items-center justify-content-center h-100 bg-light rounded-3 text-muted p-4" style="min-height: 200px;">
+                                            <div><i class="fa-solid fa-image-slash fa-2x mb-2"></i><br>No document</div>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-body shadow-sm">
+                                <div class="card-body p-2 text-center">
+                                    <p class="fw-semibold mb-2 mt-1 small">Selfie with ID</p>
+                                    <% if(application.selfieWithId && application.selfieWithId.url) { %>
+                                        <a href="<%= application.selfieWithId.url %>" target="_blank" class="d-block rounded-3 overflow-hidden position-relative" style="height: 200px; background-color: #f8f9fa;">
+                                            <img src="<%= application.selfieWithId.url %>" alt="Selfie" class="img-fluid w-100 h-100 object-fit-contain">
+                                        </a>
+                                    <% } else { %>
+                                        <div class="d-flex align-items-center justify-content-center h-100 bg-light rounded-3 text-muted p-4" style="min-height: 200px;">
+                                            <div><i class="fa-solid fa-image-slash fa-2x mb-2"></i><br>No document</div>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3 text-secondary border-bottom pb-2">Property Information</h6>
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-body shadow-sm">
+                                <div class="card-body p-2 text-center">
+                                    <p class="fw-semibold mb-2 mt-1 small">Property Proof</p>
+                                    <% if(application.propertyProof && application.propertyProof.url) { %>
+                                        <a href="<%= application.propertyProof.url %>" target="_blank" class="d-block rounded-3 overflow-hidden position-relative" style="height: 200px; background-color: #f8f9fa;">
+                                            <img src="<%= application.propertyProof.url %>" alt="Property Proof" class="img-fluid w-100 h-100 object-fit-contain">
+                                        </a>
+                                    <% } else { %>
+                                        <div class="d-flex align-items-center justify-content-center h-100 bg-light rounded-3 text-muted p-4" style="min-height: 200px;">
+                                            <div><i class="fa-solid fa-image-slash fa-2x mb-2"></i><br>No document</div>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-bold mb-3 text-secondary border-bottom pb-2">Property Photos</h6>
+                    <% if(application.propertyPhotos && application.propertyPhotos.length > 0) { %>
+                        <div class="row g-3">
+                            <% application.propertyPhotos.forEach(photo => { %>
+                                <div class="col-6 col-md-4">
+                                    <a href="<%= photo.url %>" target="_blank" class="d-block rounded-3 overflow-hidden shadow-sm" style="height: 150px;">
+                                        <img src="<%= photo.url %>" alt="Property Photo" class="img-fluid w-100 h-100 object-fit-cover hover-zoom">
+                                    </a>
+                                </div>
+                            <% }) %>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-secondary border-0 bg-body d-flex align-items-center" role="alert">
+                            <i class="fa-solid fa-circle-info me-2"></i> No additional property photos provided.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-opacity-100 { opacity: 0; transition: opacity 0.3s; }
+    .position-relative:hover .hover-opacity-100 { opacity: 1; }
+    .hover-zoom { transition: transform 0.3s ease; }
+    .overflow-hidden:hover .hover-zoom { transform: scale(1.05); }
+    .hover-primary:hover { color: var(--bs-primary) !important; }
+</style>

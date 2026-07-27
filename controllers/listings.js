@@ -1,26 +1,87 @@
 const Listing = require("../models/listing");
+const Review = require("../models/review");
+const User = require("../models/user");
 const PromoBanner = require("../models/promoBanner");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
 
+// Auto-approve threshold: 3+ approved listings and avg rating >= 4.0
+const AUTO_APPROVE_LISTINGS_THRESHOLD = 3;
+const AUTO_APPROVE_RATING_THRESHOLD = 4.0;
+
+async function shouldAutoApprove(userId) {
+  const user = await User.findById(userId);
+  if (!user || user.role === "admin") return true; // Admins always auto-approve
+  if ((user.approvedListingsCount || 0) < AUTO_APPROVE_LISTINGS_THRESHOLD) return false;
+
+  // Check average rating across all their approved listings
+  const userListings = await Listing.find({ owner: userId, approvalStatus: "approved" })
+    .populate("reviews");
+
+  let totalRating = 0;
+  let reviewCount = 0;
+  for (const listing of userListings) {
+    for (const review of listing.reviews) {
+      totalRating += review.rating || 0;
+      reviewCount++;
+    }
+  }
+
+  if (reviewCount === 0) return false;
+  const avgRating = totalRating / reviewCount;
+  return avgRating >= AUTO_APPROVE_RATING_THRESHOLD;
+}
+
 module.exports.index = async (req, res) => {
     const { search, category } = req.query;
     let filter = {};
 
+    // Role-based listing visibility
+    if (req.isAuthenticated() && req.user.role === "admin") {
+      // Admin sees all listings
+    } else if (req.isAuthenticated() && req.user.role === "host") {
+      // Host sees approved listings (or legacy ones without the field) + their own
+      filter.$or = [
+        { approvalStatus: "approved" },
+        { approvalStatus: { $exists: false } },
+        { approvalStatus: null },
+        { owner: req.user._id },
+      ];
+    } else {
+      // Guests and unauthenticated users only see approved listings (or legacy ones)
+      filter.$or = [
+        { approvalStatus: "approved" },
+        { approvalStatus: { $exists: false } },
+        { approvalStatus: null },
+      ];
+    }
+
     if (search && search.trim() !== "") {
-        filter.$or = [
+        const searchFilter = {
+          $or: [
             { title: { $regex: search, $options: "i" } },
             { location: { $regex: search, $options: "i" } },
             { country: { $regex: search, $options: "i" } }
-        ];
+          ]
+        };
+        // Merge search filter with existing filter
+        if (filter.$or) {
+          filter = { $and: [filter, searchFilter] };
+        } else {
+          Object.assign(filter, searchFilter);
+        }
     }
 
     if (category && category.trim() !== "") {
-        filter.category = category;
+        if (filter.$and) {
+          filter.$and.push({ category });
+        } else {
+          filter.category = category;
+        }
     }
 
-    const allListings = await Listing.find(filter);
+    const allListings = await Listing.find(filter).populate("owner", "isVerifiedHost username");
     const banners = await PromoBanner.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
     res.render("listings/index.ejs", { allListings, search: search || "", category: category || "", banners });
 };
@@ -41,6 +102,17 @@ module.exports.showListing = async (req, res) => {
         req.flash("error", "Listing you requested for does not exist!"); 
         res.redirect("/listings");   
     }
+
+    // Non-admin, non-owner users cannot see unapproved listings
+    if (listing.approvalStatus !== "approved") {
+      const isOwner = req.isAuthenticated() && listing.owner._id.equals(req.user._id);
+      const isAdmin = req.isAuthenticated() && req.user.role === "admin";
+      if (!isOwner && !isAdmin) {
+        req.flash("error", "This listing is not yet available.");
+        return res.redirect("/listings");
+      }
+    }
+
     console.log(listing);
     res.render("listings/show.ejs", { listing });
 };
@@ -66,9 +138,25 @@ module.exports.createListing = async (req, res) => {
       newListing.images = files.map(f => ({ url: f.path, filename: f.filename }));
     }
 
+    // Auto-approve logic
+    const autoApprove = await shouldAutoApprove(req.user._id);
+    if (autoApprove) {
+      newListing.approvalStatus = "approved";
+      newListing.isAutoApproved = true;
+      // Increment approved count
+      await User.findByIdAndUpdate(req.user._id, { $inc: { approvedListingsCount: 1 } });
+    } else {
+      newListing.approvalStatus = "pending";
+    }
+
     let savedListing = await newListing.save();
     console.log(savedListing);
-    req.flash("success", "New Listing Created!");
+
+    if (autoApprove) {
+      req.flash("success", "New Listing Created!");
+    } else {
+      req.flash("success", "🕐 Listing submitted for review! Our team will approve it shortly.");
+    }
     res.redirect("/listings");
 };
 

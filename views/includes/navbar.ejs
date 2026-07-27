@@ -22,6 +22,33 @@
   font-size: 1rem;
 }
 
+.badge-verified {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.badge-admin {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.badge-pending-app {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
 /* Navbar responsive — collapse until lg (992px) */
 @media (max-width: 991.98px) {
   .navbar {
@@ -87,18 +114,48 @@
         </button>
       </form>
 
-      <!-- Right nav links -->
+      <!-- Right nav links (role-aware) -->
       <div class="navbar-nav ms-auto nav-right-links d-flex flex-row flex-wrap align-items-center gap-1">
-        <a class="nav-link" href="/listings/new">Wanderlust your home</a>
+        
         <% if(!currUser) { %>
+          <!-- Unauthenticated -->
+          <a class="nav-link" href="/become-host">Become a Host</a>
           <a class="nav-link" href="/Signup"><b>SignUp</b></a>
           <a class="nav-link" href="/login"><b>Log in</b></a>
         <% } %>
+        
         <% if(currUser) { %>
-          <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
-          <% if(isListingOwner) { %>
+          <!-- Role-based links -->
+          <% if(isAdmin) { %>
+            <!-- ADMIN -->
+            <a class="nav-link" href="/listings/new">Wanderlust your home</a>
+            <a class="nav-link" href="/admin/dashboard">🛡️ Admin Panel</a>
             <a class="nav-link" href="/bookings">📋 Dashboard</a>
             <a class="nav-link" href="/promo-banners">🎯 Banners</a>
+          <% } else if(isHost && hostApplicationStatus === 'approved') { %>
+            <!-- APPROVED HOST -->
+            <a class="nav-link" href="/listings/new">Wanderlust your home</a>
+            <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
+            <a class="nav-link" href="/bookings">📋 Dashboard</a>
+            <a class="nav-link" href="/promo-banners">🎯 Banners</a>
+          <% } else if(hostApplicationStatus === 'pending') { %>
+            <!-- PENDING HOST APPLICATION -->
+            <a class="nav-link" href="/become-host/status">
+              <span class="badge-pending-app">⏳ Application Pending</span>
+            </a>
+            <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
+          <% } else { %>
+            <!-- GUEST -->
+            <a class="nav-link" href="/become-host">Become a Host</a>
+            <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
+          <% } %>
+
+          <!-- User info & logout (always shown when logged in) -->
+          <% if(currUser.isVerifiedHost) { %>
+            <span class="badge-verified ms-1">✅ Verified Host</span>
+          <% } %>
+          <% if(isAdmin) { %>
+            <span class="badge-admin ms-1">🛡️ Admin</span>
           <% } %>
           <a class="nav-link" href="/logout"><b>Log out</b></a>
         <% } %>

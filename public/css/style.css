@@ -411,3 +411,391 @@ body {
     height: 300px;
   }
 }
+
+/* ===== ADMIN DASHBOARD STYLES ===== */
+.admin-stat-card {
+  border: none;
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+}
+
+.admin-stat-card .stat-icon {
+  font-size: 2.5rem;
+  opacity: 0.3;
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+}
+
+.admin-stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.admin-stat-card .stat-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.stat-gradient-1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+.stat-gradient-2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.stat-gradient-3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.stat-gradient-4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.stat-gradient-5 { background: linear-gradient(135deg, #fa709a, #fee140); }
+.stat-gradient-6 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
+/* Admin table */
+.admin-table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.admin-table thead {
+  background: linear-gradient(135deg, #1e1e2e, #2d2d44);
+  color: #fff;
+}
+
+.admin-table thead th {
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.75rem 1rem;
+  border: none;
+}
+
+.admin-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.admin-table tbody tr:hover {
+  background-color: rgba(254, 66, 77, 0.05);
+}
+
+.admin-table td {
+  vertical-align: middle;
+  padding: 0.75rem 1rem;
+}
+
+/* Status badges */
+.status-badge {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 20px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status-pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+
+.status-approved {
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+}
+
+.status-rejected {
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+}
+
+.status-under-review {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+/* Role badges */
+.role-badge {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-guest {
+  background: rgba(107, 114, 128, 0.15);
+  color: #4b5563;
+}
+
+.role-host {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+.role-admin {
+  background: rgba(139, 92, 246, 0.15);
+  color: #7c3aed;
+}
+
+/* Quick action buttons */
+.admin-action-btn {
+  border-radius: 12px;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.admin-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* ===== HOST APPLICATION FORM ===== */
+.host-apply-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  padding: 2.5rem 2rem;
+  border-radius: 20px;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.host-apply-header h2 {
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.host-apply-header p {
+  opacity: 0.9;
+  font-size: 1.1rem;
+}
+
+.apply-section {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s ease;
+}
+
+.apply-section:hover {
+  border-color: #667eea;
+}
+
+.apply-section-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.apply-section-title i {
+  color: #667eea;
+  font-size: 1.2rem;
+}
+
+/* Process steps */
+.process-steps {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem 0;
+}
+
+.process-step {
+  text-align: center;
+  flex: 1;
+  max-width: 150px;
+}
+
+.process-step-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.5rem;
+  font-size: 1.2rem;
+}
+
+.process-step-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+}
+
+/* Application status tracker */
+.status-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 2rem 0;
+}
+
+.status-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  max-width: 160px;
+}
+
+.status-step-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.status-step-circle.done {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+}
+
+.status-step-circle.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  animation: stepPulse 2s ease-in-out infinite;
+}
+
+.status-step-circle.upcoming {
+  background: var(--bs-body-tertiary);
+  color: var(--bs-body-color);
+  opacity: 0.5;
+}
+
+@keyframes stepPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+}
+
+.status-step-label {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.status-step-connector {
+  height: 3px;
+  flex: 1;
+  background: var(--bs-border-color);
+  margin: 0 -10px;
+  z-index: 1;
+}
+
+.status-step-connector.done {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+/* Document preview grid */
+.doc-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.doc-preview-card {
+  border: 2px dashed var(--bs-border-color);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.doc-preview-card:hover {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.05);
+}
+
+.doc-preview-card img {
+  max-width: 100%;
+  max-height: 150px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-bottom: 0.5rem;
+}
+
+.doc-preview-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+  opacity: 0.8;
+}
+
+/* Success celebration card */
+.celebration-card {
+  background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.celebration-card::before {
+  content: '🎉';
+  position: absolute;
+  font-size: 8rem;
+  opacity: 0.1;
+  top: -20px;
+  right: -20px;
+}
+
+.celebration-card h2 {
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.celebration-card p {
+  opacity: 0.9;
+  font-size: 1.05rem;
+}
+
+/* Responsive admin */
+@media (max-width: 768px) {
+  .admin-stat-card {
+    margin-bottom: 1rem;
+  }
+  
+  .process-steps {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .status-tracker {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .status-step-connector {
+    width: 3px;
+    height: 20px;
+    margin: 0;
+  }
+  
+  .doc-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

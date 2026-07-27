@@ -1,0 +1,152 @@
+<% layout("/layouts/boilerplate")%>
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-list-check me-2 text-success"></i>Manage Listings</h2>
+            <p class="text-muted mb-0">Review, approve, and monitor property listings.</p>
+        </div>
+        <div class="bg-body-secondary p-1 rounded-pill">
+            <ul class="nav nav-pills nav-fill">
+                <li class="nav-item">
+                    <a class="nav-link rounded-pill px-4 <%= currentFilter === 'all' ? 'active bg-success fw-bold shadow-sm' : 'text-body' %>" href="/admin/listings?status=all">All</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link rounded-pill px-4 <%= currentFilter === 'pending' ? 'active bg-success fw-bold shadow-sm' : 'text-body' %>" href="/admin/listings?status=pending">Pending</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link rounded-pill px-4 <%= currentFilter === 'approved' ? 'active bg-success fw-bold shadow-sm' : 'text-body' %>" href="/admin/listings?status=approved">Approved</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link rounded-pill px-4 <%= currentFilter === 'rejected' ? 'active bg-success fw-bold shadow-sm' : 'text-body' %>" href="/admin/listings?status=rejected">Rejected</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="mb-3 text-muted fw-semibold small">
+        Found <%= listings.length %> listing(s)
+    </div>
+
+    <% if(listings && listings.length > 0) { %>
+        <div class="row g-4">
+            <% listings.forEach(listing => { %>
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm border-0 rounded-4 h-100 bg-body-tertiary overflow-hidden">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 position-relative" style="min-height: 200px;">
+                                <% if(listing.image && listing.image.url) { %>
+                                    <img src="<%= listing.image.url %>" class="img-fluid w-100 h-100 object-fit-cover" alt="<%= listing.title %>">
+                                <% } else { %>
+                                    <div class="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center text-white opacity-50">
+                                        <i class="fa-solid fa-image fa-2x"></i>
+                                    </div>
+                                <% } %>
+                                
+                                <div class="position-absolute top-0 start-0 p-2">
+                                    <% if(listing.approvalStatus === 'pending') { %>
+                                        <span class="badge bg-warning text-dark shadow"><i class="fa-solid fa-hourglass-half me-1"></i>Pending</span>
+                                    <% } else if(listing.approvalStatus === 'approved') { %>
+                                        <span class="badge bg-success shadow"><i class="fa-solid fa-check me-1"></i>Approved</span>
+                                        <% if(listing.isAutoApproved) { %>
+                                            <span class="badge bg-info shadow ms-1"><i class="fa-solid fa-robot"></i> Auto</span>
+                                        <% } %>
+                                    <% } else if(listing.approvalStatus === 'rejected') { %>
+                                        <span class="badge bg-danger shadow"><i class="fa-solid fa-xmark me-1"></i>Rejected</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <div class="col-md-8 d-flex flex-column">
+                                <div class="card-body p-4 flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title fw-bold mb-0 text-truncate pe-2"><a href="/listings/<%= listing._id %>" target="_blank" class="text-decoration-none text-body"><%= listing.title %></a></h5>
+                                        <div class="fw-bold text-success fs-5">₹<%= listing.price.toLocaleString('en-IN') %><span class="fs-6 text-muted fw-normal">/night</span></div>
+                                    </div>
+                                    
+                                    <p class="card-text text-muted small mb-3">
+                                        <i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= listing.location %>, <%= listing.country %>
+                                    </p>
+                                    
+                                    <div class="d-flex align-items-center mb-3 p-2 bg-body rounded-3">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                            <i class="fa-solid fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold small lh-sm">
+                                                <%= listing.owner.username %>
+                                                <% if(listing.owner.isVerifiedHost) { %>
+                                                    <i class="fa-solid fa-circle-check text-success ms-1" title="Verified Host"></i>
+                                                <% } %>
+                                            </div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">Created <%= new Date(listing.createdAt).toLocaleDateString() %></div>
+                                        </div>
+                                    </div>
+
+                                    <% if(listing.approvalStatus === 'rejected' && listing.approvalNote) { %>
+                                        <div class="alert alert-danger p-2 small mb-0 d-flex align-items-start">
+                                            <i class="fa-solid fa-circle-info mt-1 me-2"></i>
+                                            <div>
+                                                <strong>Rejection Note:</strong> <%= listing.approvalNote %>
+                                            </div>
+                                        </div>
+                                    <% } %>
+                                </div>
+                                
+                                <% if(listing.approvalStatus === 'pending') { %>
+                                    <div class="card-footer bg-transparent border-top p-3 d-flex gap-2">
+                                        <form action="/admin/listings/<%= listing._id %>/approve" method="POST" class="flex-grow-1 m-0">
+                                            <button type="submit" class="btn btn-success btn-sm w-100 fw-bold rounded-pill"><i class="fa-solid fa-check me-1"></i>Approve</button>
+                                        </form>
+                                        <button type="button" class="btn btn-outline-danger btn-sm flex-grow-1 fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#rejectModal<%= listing._id %>">
+                                            <i class="fa-solid fa-xmark me-1"></i>Reject
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Reject Modal -->
+                                    <div class="modal fade" id="rejectModal<%= listing._id %>" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow rounded-4">
+                                                <div class="modal-header border-bottom-0 pb-0">
+                                                    <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Reject Listing</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="/admin/listings/<%= listing._id %>/reject" method="POST" class="needs-validation" novalidate>
+                                                    <div class="modal-body">
+                                                        <p class="small text-muted">You are rejecting the listing: <strong><%= listing.title %></strong>. Please provide a reason.</p>
+                                                        <div class="mb-3">
+                                                            <label for="approvalNote<%= listing._id %>" class="form-label fw-semibold">Rejection Note <span class="text-danger">*</span></label>
+                                                            <textarea class="form-control" id="approvalNote<%= listing._id %>" name="approvalNote" rows="3" required placeholder="This will be visible to the host..."></textarea>
+                                                            <div class="invalid-feedback">A reason is required.</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer border-top-0 pt-0">
+                                                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Confirm Rejection</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% } else { %>
+                                    <div class="card-footer bg-transparent border-top p-3 text-end">
+                                        <a href="/listings/<%= listing._id %>" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill fw-semibold px-3">View Listing <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="card shadow-sm border-0 rounded-4 bg-body-tertiary">
+            <div class="card-body py-5 text-center">
+                <div class="text-muted d-flex flex-column align-items-center">
+                    <i class="fa-solid fa-building-circle-xmark fa-3x mb-3 opacity-50 text-success"></i>
+                    <h5 class="fw-bold">No listings found</h5>
+                    <p class="mb-0">There are no listings matching the current filter criteria.</p>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>

@@ -31,6 +31,14 @@ const listingSchema = new Schema({
     enum: ["Trending", "Rooms", "Iconic cities", "Mountains", "Castles", "Amazing Pools", "Camping", "Farms", "Arctic", "Domes", "Boats"],
     default: "Trending",
   },
+  approvalStatus: {
+    type: String,
+    enum: ["pending", "approved", "rejected"],
+    default: "pending",
+  },
+  approvalNote: { type: String, default: "" },
+  isAutoApproved: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
   reviews : [
     {
       type: Schema.Types.ObjectId,

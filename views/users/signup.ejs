@@ -12,7 +12,7 @@
           class="form-control"
           required
         />
-        <div class="invalid-feedback">Looks good!</div>
+        <div class="invalid-feedback">Please enter a username.</div>
       </div> 
       <div class="mb-3">
         <label for="email" class="form-label">Email</label>
@@ -23,7 +23,19 @@
           class="form-control"
           required
         />
+        <div class="invalid-feedback">Please enter a valid email.</div>
       </div> 
+      <div class="mb-3">
+        <label for="phone" class="form-label">Phone Number <small class="text-muted">(optional)</small></label>
+        <input
+          name="phone"
+          id="phone"
+          type="tel"
+          class="form-control"
+          placeholder="+91 XXXXX XXXXX"
+        />
+        <div class="form-text">Used for booking notifications and host verification.</div>
+      </div>
        <div class="mb-3">
         <label for="password" class="form-label">Password</label>
         <input
@@ -33,6 +45,7 @@
           class="form-control"
           required
         />
+        <div class="invalid-feedback">Please enter a password.</div>
       </div> 
       <button class="btn btn-success">SignUp</button>
 
