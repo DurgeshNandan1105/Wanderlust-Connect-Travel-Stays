@@ -1,41 +1,181 @@
 <% layout("/layouts/boilerplate") %>
 <style>
+  .bookings-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 2rem 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .bookings-header::before {
+    content: '🧳';
+    position: absolute;
+    font-size: 6rem;
+    opacity: 0.1;
+    top: -10px;
+    right: 20px;
+  }
+  .bookings-header h2 {
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+  }
+  .bookings-header p {
+    opacity: 0.85;
+    font-size: 0.95rem;
+    margin-bottom: 0;
+  }
+
   .booking-card {
     border-radius: 1rem;
     overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-    border: none;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border: 1px solid rgba(0,0,0,0.06);
+    background: var(--bs-body-bg);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
   }
   .booking-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
   }
+
+  .booking-card-upcoming {
+    border-left: 4px solid #10b981;
+  }
+  .booking-card-past {
+    border-left: 4px solid #94a3b8;
+  }
+  .booking-card-cancelled {
+    border-left: 4px solid #ef4444;
+  }
+
   .booking-img {
-    width: 110px;
-    height: 85px;
+    width: 120px;
+    height: 90px;
     object-fit: cover;
-    border-radius: 0.7rem;
+    border-radius: 0.75rem;
     flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   }
-  .status-badge {
-    font-size: 0.75rem;
-    padding: 3px 10px;
-    border-radius: 1rem;
+
+  .booking-status-confirmed {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
+  .booking-status-cancelled {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .booking-status-completed {
+    background: linear-gradient(135deg, #64748b, #475569);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
   .section-title {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 1rem;
-    border-left: 4px solid #fe424d;
-    padding-left: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
   }
-  .night-badge {
-    background: #f8f9fa;
-    border-radius: 0.5rem;
-    padding: 2px 8px;
+  .section-title .section-count {
+    background: rgba(254, 66, 77, 0.1);
+    color: #fe424d;
     font-size: 0.8rem;
-    color: #555;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+
+  .booking-detail-tag {
+    background: var(--bs-body-tertiary);
+    border-radius: 0.5rem;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    color: var(--bs-body-color);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+  }
+
+  .booking-price-tag {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e;
+    border-radius: 0.5rem;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cancel-btn {
+    border-radius: 0.8rem;
+    font-size: 0.75rem;
+    padding: 5px 14px;
+    font-weight: 600;
+    border: 1.5px solid #ef4444;
+    color: #ef4444;
+    background: transparent;
+    transition: all 0.2s ease;
+  }
+  .cancel-btn:hover {
+    background: #ef4444;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border-radius: 1rem;
+    background: var(--bs-body-tertiary);
+  }
+  .empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.6;
+  }
+  .empty-state p {
+    color: var(--bs-body-color);
+    opacity: 0.7;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 576px) {
+    .booking-img {
+      width: 80px;
+      height: 60px;
+    }
+    .bookings-header {
+      padding: 1.5rem 1.25rem;
+    }
+    .bookings-header h2 {
+      font-size: 1.4rem;
+    }
   }
 </style>
 
@@ -43,41 +183,53 @@
   <div class="row">
     <div class="col-lg-10 mx-auto">
 
-      <div class="d-flex align-items-center justify-content-between mb-4">
-        <h2 class="mb-0">🧳 My Bookings</h2>
-        <a href="/listings" class="btn btn-outline-secondary btn-sm" style="border-radius:1rem;">← Browse listings</a>
+      <!-- Header -->
+      <div class="bookings-header">
+        <h2>My Bookings</h2>
+        <p>Manage your upcoming and past trips</p>
+      </div>
+
+      <div class="d-flex justify-content-end mb-3">
+        <a href="/listings" class="btn btn-outline-secondary btn-sm" style="border-radius:1rem; font-weight:600;">
+          <i class="fa-solid fa-compass"></i> Browse Listings
+        </a>
       </div>
 
       <!-- Upcoming -->
-      <div class="section-title">🟢 Upcoming Trips (<%= upcoming.length %>)</div>
+      <div class="section-title">
+        <span>🟢 Upcoming Trips</span>
+        <span class="section-count"><%= upcoming.length %></span>
+      </div>
 
       <% if (upcoming.length === 0) { %>
-        <div class="alert alert-light rounded-3 text-center text-muted mb-4">
-          You have no upcoming trips. <a href="/listings">Browse listings</a> to plan your next stay!
+        <div class="empty-state mb-4">
+          <div class="empty-state-icon">✈️</div>
+          <p>You have no upcoming trips</p>
+          <a href="/listings" class="btn btn-sm" style="background: linear-gradient(135deg, #fe424d, #ff6b6b); color:#fff; border-radius:1rem; padding:6px 20px; font-weight:600;">Plan a Trip</a>
         </div>
       <% } else { %>
         <% for (let b of upcoming) { %>
-          <div class="card booking-card mb-3 p-3">
+          <div class="card booking-card booking-card-upcoming mb-3 p-3">
             <div class="d-flex flex-column flex-sm-row gap-3 align-items-start align-items-sm-center">
               <img src="<%= b.listing.image ? b.listing.image.url : '' %>" class="booking-img" alt="listing" />
               <div class="flex-grow-1">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                   <div>
-                    <h6 class="mb-1 fw-bold">
+                    <h6 class="mb-1 fw-bold" style="font-size:1rem;">
                       <a href="/listings/<%= b.listing._id %>" style="text-decoration:none;color:inherit;"><%= b.listing.title %></a>
                     </h6>
-                    <div class="text-muted small">📍 <%= b.listing.location %></div>
-                    <div class="mt-1">
-                      <span class="night-badge">📅 <%= new Date(b.checkIn).toDateString() %> → <%= new Date(b.checkOut).toDateString() %></span>
-                      <span class="night-badge ms-1">🌙 <%= b.nights %> night<%= b.nights > 1 ? 's' : '' %></span>
-                      <span class="night-badge ms-1">💰 ₹<%= b.totalPrice.toLocaleString("en-IN") %></span>
+                    <div class="text-muted small mb-2">📍 <%= b.listing.location %></div>
+                    <div class="d-flex flex-wrap gap-2">
+                      <span class="booking-detail-tag">📅 <%= new Date(b.checkIn).toDateString() %> → <%= new Date(b.checkOut).toDateString() %></span>
+                      <span class="booking-detail-tag">🌙 <%= b.nights %> night<%= b.nights > 1 ? 's' : '' %></span>
+                      <span class="booking-price-tag">💰 ₹<%= b.totalPrice.toLocaleString("en-IN") %></span>
                     </div>
                   </div>
                   <div class="d-flex flex-column align-items-end gap-2">
-                    <span class="badge bg-success status-badge">Confirmed ✓</span>
+                    <span class="booking-status-confirmed">✓ Confirmed</span>
                     <form method="POST" action="/listings/<%= b.listing._id %>/bookings/<%= b._id %>?_method=DELETE"
                           onsubmit="return confirm('Cancel this booking? This cannot be undone.')">
-                      <button class="btn btn-sm btn-outline-danger" style="border-radius:0.8rem; font-size:0.75rem;">Cancel Trip</button>
+                      <button class="cancel-btn">Cancel Trip</button>
                     </form>
                   </div>
                 </div>
@@ -88,28 +240,34 @@
       <% } %>
 
       <!-- Past -->
-      <div class="section-title mt-4">⏰ Past Trips (<%= past.length %>)</div>
+      <div class="section-title mt-4">
+        <span>⏰ Past Trips</span>
+        <span class="section-count"><%= past.length %></span>
+      </div>
 
       <% if (past.length === 0) { %>
-        <div class="alert alert-light rounded-3 text-center text-muted">No past trips yet.</div>
+        <div class="empty-state">
+          <div class="empty-state-icon">📂</div>
+          <p>No past trips yet</p>
+        </div>
       <% } else { %>
         <% for (let b of past) { %>
-          <div class="card booking-card mb-3 p-3" style="opacity:0.7;">
+          <div class="card booking-card <%= b.status === 'cancelled' ? 'booking-card-cancelled' : 'booking-card-past' %> mb-3 p-3" style="opacity:0.75;">
             <div class="d-flex flex-column flex-sm-row gap-3 align-items-start align-items-sm-center">
               <img src="<%= b.listing.image ? b.listing.image.url : '' %>" class="booking-img" alt="listing" />
               <div class="flex-grow-1">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                   <div>
                     <h6 class="mb-1 fw-bold"><%= b.listing.title %></h6>
-                    <div class="text-muted small">📍 <%= b.listing.location %></div>
-                    <div class="mt-1">
-                      <span class="night-badge">📅 <%= new Date(b.checkIn).toDateString() %> → <%= new Date(b.checkOut).toDateString() %></span>
-                      <span class="night-badge ms-1">🌙 <%= b.nights %> night<%= b.nights > 1 ? 's' : '' %></span>
-                      <span class="night-badge ms-1">💰 ₹<%= b.totalPrice.toLocaleString("en-IN") %></span>
+                    <div class="text-muted small mb-2">📍 <%= b.listing.location %></div>
+                    <div class="d-flex flex-wrap gap-2">
+                      <span class="booking-detail-tag">📅 <%= new Date(b.checkIn).toDateString() %> → <%= new Date(b.checkOut).toDateString() %></span>
+                      <span class="booking-detail-tag">🌙 <%= b.nights %> night<%= b.nights > 1 ? 's' : '' %></span>
+                      <span class="booking-price-tag">💰 ₹<%= b.totalPrice.toLocaleString("en-IN") %></span>
                     </div>
                   </div>
-                  <span class="badge <%= b.status === 'cancelled' ? 'bg-danger' : 'bg-secondary' %> status-badge">
-                    <%= b.status === 'cancelled' ? 'Cancelled' : 'Completed' %>
+                  <span class="<%= b.status === 'cancelled' ? 'booking-status-cancelled' : 'booking-status-completed' %>">
+                    <%= b.status === 'cancelled' ? '✕ Cancelled' : '✓ Completed' %>
                   </span>
                 </div>
               </div>

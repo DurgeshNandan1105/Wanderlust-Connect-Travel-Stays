@@ -24,6 +24,7 @@ const bookingRouter = require("./routes/booking.js");
 const promoBannerRouter = require("./routes/promoBanner.js");
 const adminRouter = require("./routes/admin.js");
 const hostAppRouter = require("./routes/hostApplication.js");
+const testimonialRouter = require("./routes/testimonial.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -99,6 +100,7 @@ app.use("/", userRouter);
 app.use("/promo-banners", promoBannerRouter);
 app.use("/admin", adminRouter);
 app.use("/", hostAppRouter);
+app.use("/testimonials", testimonialRouter);
 
 // Dashboard routes (standalone)
 const { isLoggedIn: isLoggedInMw } = require("./middleware.js");

@@ -2,6 +2,7 @@ const Listing = require("../models/listing");
 const Review = require("../models/review");
 const User = require("../models/user");
 const PromoBanner = require("../models/promoBanner");
+const Testimonial = require("../models/testimonial");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
@@ -83,7 +84,8 @@ module.exports.index = async (req, res) => {
 
     const allListings = await Listing.find(filter).populate("owner", "isVerifiedHost username");
     const banners = await PromoBanner.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
-    res.render("listings/index.ejs", { allListings, search: search || "", category: category || "", banners });
+    const testimonials = await Testimonial.find({}).populate("author", "username").sort({ createdAt: -1 }).limit(8);
+    res.render("listings/index.ejs", { allListings, search: search || "", category: category || "", banners, testimonials });
 };
 
 

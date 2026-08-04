@@ -154,18 +154,18 @@
           </div>
 
           <!-- Price breakdown (shown after dates selected) -->
-          <div id="priceBreakdown" class="mb-3 p-3 rounded-3" style="background:#f8f9fa; display:none;">
-            <div class="d-flex justify-content-between">
+          <div id="priceBreakdown" class="mb-3 p-3 rounded-3" style="background:#f0f0f5; border:1px solid #d1d5db; display:none;">
+            <div class="d-flex justify-content-between" style="color:#1f2937; font-size:0.95rem;">
               <span>₹<%= listing.price.toLocaleString("en-IN") %> × <span id="nightsCount">0</span> nights</span>
-              <span id="nightsTotal">₹0</span>
+              <span id="nightsTotal" style="font-weight:600;">₹0</span>
             </div>
-            <div class="d-flex justify-content-between mt-1" style="font-size:0.85rem; color:#777;">
-              <span>Service fee</span>
-              <span>₹0</span>
+            <div class="d-flex justify-content-between mt-2" style="font-size:0.9rem; color:#4b5563;">
+              <span>GST (18%)</span>
+              <span id="gstAmount" style="font-weight:600;">₹0</span>
             </div>
-            <hr class="my-2">
-            <div class="d-flex justify-content-between fw-bold">
-              <span>Total</span>
+            <hr class="my-2" style="border-color:#9ca3af;">
+            <div class="d-flex justify-content-between fw-bold p-2 rounded-2" style="background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; font-size:1.05rem;">
+              <span>Total <span style="font-size:0.75rem; font-weight:500;">(incl. GST)</span></span>
               <span id="grandTotal">₹0</span>
             </div>
           </div>
@@ -359,7 +359,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // ── Update price breakdown ────────────────────────────────────────────────
+  // ── Update price breakdown (with 18% GST) ────────────────────────────────
   function updatePrice() {
     const checkIn   = checkInFp.selectedDates[0];
     const checkOut  = checkOutFp.selectedDates[0];
@@ -378,7 +378,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const msPerDay = 24 * 60 * 60 * 1000;
     const nights   = Math.round((checkOut - checkIn) / msPerDay);
-    const total    = nights * pricePerNight;
+    const basePrice = nights * pricePerNight;
+    const gst       = Math.round(basePrice * 0.18);
+    const total     = basePrice + gst;
 
     const checkInStr  = checkIn.toISOString().split("T")[0];
     const checkOutStr = checkOut.toISOString().split("T")[0];
@@ -398,7 +400,9 @@ document.addEventListener("DOMContentLoaded", function () {
       if (document.getElementById("nightsCount"))
         document.getElementById("nightsCount").textContent = nights;
       if (document.getElementById("nightsTotal"))
-        document.getElementById("nightsTotal").textContent = "₹" + total.toLocaleString("en-IN");
+        document.getElementById("nightsTotal").textContent = "₹" + basePrice.toLocaleString("en-IN");
+      if (document.getElementById("gstAmount"))
+        document.getElementById("gstAmount").textContent = "₹" + gst.toLocaleString("en-IN");
       if (document.getElementById("grandTotal"))
         document.getElementById("grandTotal").textContent = "₹" + total.toLocaleString("en-IN");
       if (breakdown) breakdown.style.display = "block";

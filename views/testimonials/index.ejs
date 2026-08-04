@@ -1,0 +1,528 @@
+<% layout("/layouts/boilerplate") %>
+<style>
+  /* ===== TESTIMONIAL PAGE STYLES ===== */
+  .testi-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    color: #fff;
+    padding: 3rem 2rem;
+    border-radius: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+  .testi-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
+    animation: heroShimmer 8s ease-in-out infinite;
+  }
+  @keyframes heroShimmer {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -20px); }
+  }
+  .testi-hero h1 {
+    font-weight: 800;
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .testi-hero p {
+    opacity: 0.9;
+    font-size: 1.05rem;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+  .testi-hero .testi-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .testi-hero .testi-stat-item {
+    text-align: center;
+  }
+  .testi-hero .testi-stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    display: block;
+  }
+  .testi-hero .testi-stat-label {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Form card */
+  .testi-form-card {
+    background: var(--bs-body-bg);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px rgba(102, 126, 234, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .testi-form-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+  }
+  .testi-form-card h4 {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .testi-form-card .form-subtitle {
+    color: var(--bs-body-color);
+    opacity: 0.6;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Star rating input */
+  .star-rating-input {
+    display: flex;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .star-rating-input input[type="radio"] {
+    display: none;
+  }
+  .star-rating-input label {
+    font-size: 1.8rem;
+    color: #d1d5db;
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+  .star-rating-input label:hover,
+  .star-rating-input label:hover ~ label {
+    transform: scale(1.1);
+  }
+  .star-rating-input input:checked ~ label {
+    color: #d1d5db;
+  }
+  .star-rating-input label.active {
+    color: #f59e0b;
+  }
+
+  .testi-submit-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0.7rem 2rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    letter-spacing: 0.3px;
+  }
+  .testi-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+    color: #fff;
+  }
+
+  /* Testimonial cards grid */
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .testi-card {
+    background: var(--bs-body-bg);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 20px;
+    padding: 1.75rem;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .testi-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+  }
+  .testi-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    right: 20px;
+    font-size: 6rem;
+    font-family: Georgia, serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0.12;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .testi-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .testi-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #fff;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .testi-user-info {
+    flex: 1;
+  }
+  .testi-username {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.1rem;
+  }
+  .testi-date {
+    font-size: 0.75rem;
+    color: var(--bs-body-color);
+    opacity: 0.5;
+  }
+
+  .testi-stars {
+    color: #f59e0b;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: 1px;
+  }
+
+  .testi-comment {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--bs-body-color);
+    opacity: 0.85;
+  }
+
+  .testi-delete-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .testi-delete-btn:hover {
+    background: #ef4444;
+    color: #fff;
+    border-color: #ef4444;
+  }
+
+  /* Already reviewed badge */
+  .already-reviewed {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+    border-radius: 16px;
+    padding: 1.25rem 1.75rem;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 2.5rem;
+    font-size: 0.95rem;
+  }
+
+  /* Empty state */
+  .testi-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-radius: 20px;
+    background: var(--bs-body-tertiary);
+  }
+  .testi-empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+  .testi-empty h5 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .testi-empty p {
+    opacity: 0.6;
+    font-size: 0.9rem;
+  }
+
+  /* Login prompt */
+  .testi-login-prompt {
+    background: var(--bs-body-tertiary);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .testi-login-prompt p {
+    margin-bottom: 0.75rem;
+    opacity: 0.7;
+  }
+  .testi-login-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .testi-login-btn:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
+  }
+
+  /* Avatar color palette */
+  .avatar-1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .avatar-2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .avatar-3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .avatar-4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  .avatar-5 { background: linear-gradient(135deg, #fa709a, #fee140); }
+  .avatar-6 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+  .avatar-7 { background: linear-gradient(135deg, #fccb90, #d57eeb); }
+  .avatar-8 { background: linear-gradient(135deg, #e0c3fc, #8ec5fc); }
+
+  @media (max-width: 576px) {
+    .testi-hero {
+      padding: 2rem 1.25rem;
+    }
+    .testi-hero h1 {
+      font-size: 1.6rem;
+    }
+    .testi-hero .testi-stats {
+      gap: 1.5rem;
+    }
+    .testi-hero .testi-stat-value {
+      font-size: 1.4rem;
+    }
+    .testi-grid {
+      grid-template-columns: 1fr;
+    }
+    .testi-form-card {
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+<div class="container mt-4 mb-5">
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+
+      <!-- ===== HERO SECTION ===== -->
+      <div class="testi-hero">
+        <h1>💬 What Our Travelers Say</h1>
+        <p>Real experiences from real travelers who explored with Wanderlust</p>
+        <% 
+          const totalReviews = testimonials.length;
+          let avgRating = 0;
+          if (totalReviews > 0) {
+            const sum = testimonials.reduce((acc, t) => acc + t.rating, 0);
+            avgRating = (sum / totalReviews).toFixed(1);
+          }
+        %>
+        <div class="testi-stats">
+          <div class="testi-stat-item">
+            <span class="testi-stat-value"><%= totalReviews %></span>
+            <span class="testi-stat-label">Reviews</span>
+          </div>
+          <div class="testi-stat-item">
+            <span class="testi-stat-value"><%= totalReviews > 0 ? avgRating : '—' %></span>
+            <span class="testi-stat-label">Avg Rating</span>
+          </div>
+          <div class="testi-stat-item">
+            <span class="testi-stat-value">⭐</span>
+            <span class="testi-stat-label">5-Star Scale</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== REVIEW FORM ===== -->
+      <% if (!currUser) { %>
+        <div class="testi-login-prompt">
+          <p>Log in to share your experience with Wanderlust</p>
+          <a href="/login" class="testi-login-btn">Log In to Review</a>
+        </div>
+      <% } else if (hasReviewed) { %>
+        <div class="already-reviewed">
+          ✅ You've already shared your experience! Thank you for your feedback.
+          <br><small style="font-weight:400; opacity:0.7;">Delete your existing review below to submit a new one.</small>
+        </div>
+      <% } else { %>
+        <div class="testi-form-card">
+          <h4>✍️ Share Your Experience</h4>
+          <p class="form-subtitle">Tell fellow travelers what you love about Wanderlust</p>
+
+          <form action="/testimonials" method="POST" id="testimonialForm">
+            <!-- Star Rating -->
+            <label class="form-label fw-semibold" style="font-size:0.85rem;">YOUR RATING</label>
+            <div class="star-rating-input" id="starRating">
+              <input type="radio" name="rating" value="5" id="star5" />
+              <label for="star5" data-value="5">★</label>
+              <input type="radio" name="rating" value="4" id="star4" />
+              <label for="star4" data-value="4">★</label>
+              <input type="radio" name="rating" value="3" id="star3" />
+              <label for="star3" data-value="3">★</label>
+              <input type="radio" name="rating" value="2" id="star2" />
+              <label for="star2" data-value="2">★</label>
+              <input type="radio" name="rating" value="1" id="star1" />
+              <label for="star1" data-value="1">★</label>
+            </div>
+
+            <!-- Comment -->
+            <div class="mb-3">
+              <label for="testiComment" class="form-label fw-semibold" style="font-size:0.85rem;">YOUR REVIEW</label>
+              <textarea
+                name="comment"
+                id="testiComment"
+                rows="3"
+                class="form-control"
+                placeholder="What did you enjoy most about Wanderlust?"
+                maxlength="500"
+                required
+                style="border-radius:12px; resize:none;"
+              ></textarea>
+              <div class="d-flex justify-content-between mt-1">
+                <small class="text-muted">Be honest and helpful!</small>
+                <small class="text-muted"><span id="charCount">0</span>/500</small>
+              </div>
+            </div>
+
+            <button type="submit" class="testi-submit-btn">
+              <i class="fa-solid fa-paper-plane"></i> Submit Review
+            </button>
+          </form>
+        </div>
+      <% } %>
+
+      <!-- ===== TESTIMONIALS GRID ===== -->
+      <% if (testimonials.length === 0) { %>
+        <div class="testi-empty">
+          <div class="testi-empty-icon">💭</div>
+          <h5>No reviews yet</h5>
+          <p>Be the first to share your experience with Wanderlust!</p>
+        </div>
+      <% } else { %>
+        <h4 class="fw-bold mb-3" style="font-size:1.2rem;">
+          All Reviews <span style="background:rgba(102,126,234,0.1); color:#667eea; font-size:0.8rem; padding:2px 10px; border-radius:20px; font-weight:700; margin-left:8px;"><%= testimonials.length %></span>
+        </h4>
+        <div class="testi-grid">
+          <% testimonials.forEach((t, idx) => { %>
+            <div class="testi-card">
+              <!-- Delete button -->
+              <% if (currUser && (t.author._id.equals(currUser._id) || isAdmin)) { %>
+                <form method="POST" action="/testimonials/<%= t._id %>?_method=DELETE"
+                      onsubmit="return confirm('Delete this testimonial?')" style="display:inline;">
+                  <button type="submit" class="testi-delete-btn">
+                    <i class="fa-solid fa-trash-can"></i> Delete
+                  </button>
+                </form>
+              <% } %>
+
+              <div class="testi-card-header">
+                <div class="testi-avatar avatar-<%= (idx % 8) + 1 %>">
+                  <%= t.author.username.charAt(0) %>
+                </div>
+                <div class="testi-user-info">
+                  <div class="testi-username">@<%= t.author.username %></div>
+                  <div class="testi-date"><%= t.createdAt.toLocaleDateString('en-IN', { year:'numeric', month:'short', day:'numeric' }) %></div>
+                </div>
+              </div>
+
+              <div class="testi-stars">
+                <% for (let i = 1; i <= 5; i++) { %>
+                  <% if (i <= t.rating) { %>★<% } else { %>☆<% } %>
+                <% } %>
+              </div>
+
+              <p class="testi-comment"><%= t.comment %></p>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Interactive star rating ──
+  (function () {
+    const container = document.getElementById("starRating");
+    if (!container) return;
+    const labels = container.querySelectorAll("label");
+    const inputs = container.querySelectorAll("input");
+
+    labels.forEach((label) => {
+      label.addEventListener("click", () => {
+        const val = parseInt(label.getAttribute("data-value"));
+        labels.forEach((l) => {
+          const lv = parseInt(l.getAttribute("data-value"));
+          l.classList.toggle("active", lv >= val);
+        });
+      });
+
+      label.addEventListener("mouseenter", () => {
+        const val = parseInt(label.getAttribute("data-value"));
+        labels.forEach((l) => {
+          const lv = parseInt(l.getAttribute("data-value"));
+          l.style.color = lv >= val ? "#f59e0b" : "#d1d5db";
+        });
+      });
+    });
+
+    container.addEventListener("mouseleave", () => {
+      const checked = container.querySelector("input:checked");
+      if (checked) {
+        const val = parseInt(checked.value);
+        labels.forEach((l) => {
+          const lv = parseInt(l.getAttribute("data-value"));
+          l.style.color = lv >= val ? "#f59e0b" : "#d1d5db";
+        });
+      } else {
+        labels.forEach((l) => (l.style.color = "#d1d5db"));
+      }
+    });
+  })();
+
+  // ── Character counter ──
+  (function () {
+    const textarea = document.getElementById("testiComment");
+    const counter = document.getElementById("charCount");
+    if (!textarea || !counter) return;
+    textarea.addEventListener("input", () => {
+      counter.textContent = textarea.value.length;
+    });
+  })();
+</script>

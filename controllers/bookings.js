@@ -97,18 +97,24 @@ module.exports.createBooking = async (req, res, next) => {
       return res.redirect("/listings");
     }
 
-    // Calculate nights and total price
+    // Calculate nights and total price (including 18% GST)
     const msPerDay = 24 * 60 * 60 * 1000;
 
     const nights = Math.round(
       (checkOutDate - checkInDate) / msPerDay
     );
 
-    const totalPrice = nights * (listing.price || 0);
+    const basePrice = nights * (listing.price || 0);
+    const gstAmount = Math.round(basePrice * 0.18);
+    const totalPrice = basePrice + gstAmount;
 
     console.log(
       "[BOOKING] nights:",
       nights,
+      "basePrice:",
+      basePrice,
+      "GST:",
+      gstAmount,
       "totalPrice:",
       totalPrice
     );
@@ -132,7 +138,7 @@ module.exports.createBooking = async (req, res, next) => {
       "success",
       `🎉 Booking confirmed! ${nights} night${
         nights > 1 ? "s" : ""
-      } — Total: ₹${totalPrice.toLocaleString("en-IN")}.`
+      } — Total: ₹${totalPrice.toLocaleString("en-IN")} (incl. 18% GST).`
     );
 
     // Notify owner on their next page load

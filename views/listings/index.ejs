@@ -343,6 +343,187 @@
 
 </div>
 
+<!-- ===== TRAVELER TESTIMONIALS SECTION ===== -->
+<% const testiList = (typeof testimonials !== 'undefined') ? testimonials : []; %>
+<% if (testiList.length > 0) { %>
+
+<!-- Divider Line -->
+<div style="margin: 2.5rem 0 0; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fe424d, #764ba2, #fe424d, transparent);"></div>
+
+<style>
+  .testi-section {
+    margin: 2rem 0 1.5rem;
+    padding: 2rem 0;
+  }
+
+  .testi-section-title {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .testi-section-title h2 {
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--bs-body-color);
+  }
+  .testi-section-title h2 span {
+    background: linear-gradient(135deg, #fe424d, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .testi-section-title p {
+    color: var(--bs-body-color);
+    opacity: 0.5;
+    font-size: 0.9rem;
+  }
+
+  .testi-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+
+  .testi-show-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    position: relative;
+  }
+  .testi-show-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(254, 66, 77, 0.1);
+    border-color: rgba(254, 66, 77, 0.35);
+  }
+
+  .testi-show-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: #fff;
+    border: 3px solid #fe424d;
+    text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(254, 66, 77, 0.15);
+  }
+
+  .testi-av-1 { background: linear-gradient(135deg, #fe424d, #ff6b6b); }
+  .testi-av-2 { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .testi-av-3 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  .testi-av-4 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .testi-av-5 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .testi-av-6 { background: linear-gradient(135deg, #fa709a, #fee140); }
+  .testi-av-7 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+  .testi-av-8 { background: linear-gradient(135deg, #fccb90, #d57eeb); }
+
+  .testi-show-stars {
+    color: #f59e0b;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .testi-show-quote {
+    color: var(--bs-body-color);
+    opacity: 0.75;
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    min-height: 4rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .testi-show-name {
+    color: #fe424d;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .testi-section-cta {
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .testi-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #fe424d, #ff6b6b);
+    border: none;
+    color: #fff;
+    border-radius: 12px;
+    padding: 0.65rem 1.75rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .testi-cta-btn:hover {
+    background: linear-gradient(135deg, #ff6b6b, #fe424d);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(254, 66, 77, 0.35);
+  }
+
+  @media (max-width: 991px) {
+    .testi-showcase-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 576px) {
+    .testi-showcase-grid {
+      grid-template-columns: 1fr;
+    }
+    .testi-section {
+      padding: 1.5rem 0;
+    }
+    .testi-section-title h2 {
+      font-size: 1.4rem;
+    }
+  }
+</style>
+
+<div class="testi-section">
+  <div class="testi-section-title">
+    <h2>Traveler <span>Testimonials</span></h2>
+    <p>Real experiences from our community of explorers</p>
+  </div>
+
+  <div class="testi-showcase-grid">
+    <% testiList.forEach((t, idx) => { %>
+      <div class="testi-show-card">
+        <div class="testi-show-avatar testi-av-<%= (idx % 8) + 1 %>">
+          <%= t.author.username.charAt(0) %>
+        </div>
+        <div class="testi-show-stars">
+          <% for (let i = 1; i <= 5; i++) { %>
+            <% if (i <= t.rating) { %>★<% } else { %>☆<% } %>
+          <% } %>
+        </div>
+        <p class="testi-show-quote">"<%= t.comment %>"</p>
+        <div class="testi-show-name">- <%= t.author.username %></div>
+      </div>
+    <% }); %>
+  </div>
+
+  <div class="testi-section-cta">
+    <a href="/testimonials" class="testi-cta-btn">
+      <i class="fa-solid fa-pen-to-square"></i> Write a Review
+    </a>
+  </div>
+</div>
+<% } %>
+
 <script>
   let taxSwitch = document.getElementById("switchCheckDefault");
   if (taxSwitch) {

@@ -145,11 +145,13 @@ body {
 
 .promo-carousel .carousel-item {
   overflow: hidden;
+  height: 420px;
 }
 
 .promo-carousel .carousel-item img {
   width: 100%;
-  height: auto;
+  height: 420px;
+  object-fit: cover;
   display: block;
   animation: kenBurns 20s ease-in-out infinite alternate;
 }
@@ -300,6 +302,11 @@ body {
 
 /* Responsive */
 @media (max-width: 768px) {
+  .promo-carousel .carousel-item,
+  .promo-carousel .carousel-item img {
+    height: 320px;
+  }
+
   .promo-slide-overlay {
     padding: 1.25rem;
   }
@@ -325,6 +332,11 @@ body {
 }
 
 @media (max-width: 480px) {
+  .promo-carousel .carousel-item,
+  .promo-carousel .carousel-item img {
+    height: 240px;
+  }
+
   .promo-slide-content {
     padding: 0.75rem 1rem;
   }
