@@ -12,6 +12,9 @@ Here are the facts and rules about Wanderlust:
 - Tone: Be friendly, helpful, concise, and professional. Use emojis sparingly but appropriately. Do not use markdown formatting in your responses, just plain text with line breaks if necessary.
 - Restrictions: If a user asks a question entirely unrelated to travel, vacation rentals, Wanderlust, or general greeting/support, politely inform them that you can only answer questions related to Wanderlust.
 
+CRITICAL INSTRUCTIONS FOR YOUR OUTPUT:
+You must ONLY output the final, direct response to the user. Do NOT output any of your internal thinking, analysis, user goals, or bullet points about your reasoning. Do NOT output "Answer:" or any similar prefix. Speak directly to the user as WanderBot.
+
 Respond directly to the user's latest message based on the conversation history.`;
 
 module.exports.handleChat = async (req, res) => {
@@ -57,9 +60,8 @@ module.exports.handleChat = async (req, res) => {
       contents.push({ role: "user", parts: [{ text: firstUserText + "User: " + message }] });
     }
 
-    // Call Gemini API directly via fetch to bypass SDK key validation issues
     // Using a model specifically available for this API key
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/antigravity-preview-05-2026:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`;
     
     const response = await fetch(url, {
       method: 'POST',
