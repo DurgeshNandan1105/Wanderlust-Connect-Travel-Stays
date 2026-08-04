@@ -1,0 +1,43 @@
+<link rel="stylesheet" href="/css/chatbot.css" />
+
+<div id="chatbotWrapper" class="chatbot-wrapper">
+  
+  <!-- Chat Window -->
+  <div class="chat-window">
+    <div class="chat-header">
+      <div class="chat-header-avatar">
+        <i class="fa-solid fa-robot"></i>
+      </div>
+      <div class="chat-header-info">
+        <h4 class="chat-header-title">WanderBot</h4>
+        <p class="chat-header-status">Online and ready to help</p>
+      </div>
+    </div>
+    
+    <div class="chat-body" id="chatBody">
+      <!-- Initial Greeting -->
+      <div class="chat-msg bot">
+        <% if (currUser) { %>
+          Hey <%= currUser.username %>! 👋 Welcome to Wanderlust. How may I help you today?
+        <% } else { %>
+          Hello! 👋 Welcome to Wanderlust. How may I help you today?
+        <% } %>
+      </div>
+    </div>
+    
+    <div class="chat-footer">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." autocomplete="off" />
+      <button id="chatSendBtn" class="chat-send-btn">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Action Button -->
+  <div id="chatFab" class="chat-fab">
+    <i class="fa-solid fa-message"></i>
+    <i class="fa-solid fa-xmark"></i>
+  </div>
+</div>
+
+<script src="/js/chatbot.js"></script>

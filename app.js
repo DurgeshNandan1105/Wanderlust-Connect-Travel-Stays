@@ -25,12 +25,14 @@ const promoBannerRouter = require("./routes/promoBanner.js");
 const adminRouter = require("./routes/admin.js");
 const hostAppRouter = require("./routes/hostApplication.js");
 const testimonialRouter = require("./routes/testimonial.js");
+const chatbotRouter = require("./routes/chatbot.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname,"views"));
 app.use(express.urlencoded({extended: true}));
+app.use(express.json());
 app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname,"/public")));
@@ -101,6 +103,7 @@ app.use("/promo-banners", promoBannerRouter);
 app.use("/admin", adminRouter);
 app.use("/", hostAppRouter);
 app.use("/testimonials", testimonialRouter);
+app.use("/api/chat", chatbotRouter);
 
 // Dashboard routes (standalone)
 const { isLoggedIn: isLoggedInMw } = require("./middleware.js");
