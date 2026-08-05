@@ -103,30 +103,39 @@ module.exports.handleChat = async (req, res) => {
       contents.push({ role: "user", parts: [{ text: firstUserText + "User: " + message }] });
     }
 
-    // Using gemini-1.5-flash API endpoint
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-    
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ contents: contents })
-    });
+    // List of supported models for Gemini API (trying gemini-flash-latest first)
+    const candidateModels = ["gemini-flash-latest", "gemini-2.0-flash", "gemini-2.5-flash"];
+    let data = null;
+    let lastError = null;
 
-    const data = await response.json();
+    for (const model of candidateModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: contents })
+        });
 
-    if (!response.ok) {
-      console.error("Gemini API REST Error:", data);
-      return res.status(500).json({ error: "API Error" });
+        const resData = await response.json();
+        if (response.ok && resData.candidates && resData.candidates[0] && resData.candidates[0].content) {
+          data = resData;
+          break; // Successfully got a response!
+        } else {
+          lastError = resData;
+          console.warn(`Model ${model} failed, trying next candidate...`, resData);
+        }
+      } catch (err) {
+        lastError = err;
+      }
     }
 
-    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+    if (data && data.candidates && data.candidates[0] && data.candidates[0].content) {
       const text = data.candidates[0].content.parts[0].text;
       res.json({ reply: text });
     } else {
-      console.error("Unexpected Gemini response structure:", data);
-      res.status(500).json({ error: "Invalid API response structure" });
+      console.error("Gemini API REST Error across all models:", lastError);
+      res.status(500).json({ error: "API Error" });
     }
 
   } catch (error) {
