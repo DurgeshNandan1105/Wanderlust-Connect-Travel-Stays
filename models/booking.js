@@ -33,6 +33,19 @@ const bookingSchema = new Schema({
     enum: ["confirmed", "cancelled"],
     default: "confirmed",
   },
+  paymentId: {
+    type: String,
+    default: null,
+  },
+  orderId: {
+    type: String,
+    default: null,
+  },
+  paymentStatus: {
+    type: String,
+    enum: ["paid", "pending", "failed"],
+    default: "paid",
+  },
   createdAt: {
     type: Date,
     default: Date.now,

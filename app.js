@@ -21,6 +21,7 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const bookingRouter = require("./routes/booking.js");
+const paymentRouter = require("./routes/payment.js");
 const promoBannerRouter = require("./routes/promoBanner.js");
 const adminRouter = require("./routes/admin.js");
 const hostAppRouter = require("./routes/hostApplication.js");
@@ -96,6 +97,7 @@ app.use((req, res, next) => {
 });
 
 app.use("/listings", bookingRouter);
+app.use("/listings", paymentRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);

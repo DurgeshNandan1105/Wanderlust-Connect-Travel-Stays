@@ -135,49 +135,60 @@
 
       <% } else { %>
         <!-- Guest booking form -->
-        <h5 class="mb-1">₹<%= listing.price.toLocaleString("en-IN") %> <span class="text-muted fs-6 fw-normal">/ night</span></h5>
-        <p class="text-muted small mb-3">Select dates to check availability</p>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0 fw-bold text-body" style="font-size: 1.35rem;">
+            ₹<%= listing.price.toLocaleString("en-IN") %> <span class="text-body-secondary fs-6 fw-normal">/ night</span>
+          </h5>
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5" style="font-size:0.75rem; border-radius:12px;">
+            <i class="fa-solid fa-bolt me-1"></i>Instant Booking
+          </span>
+        </div>
+        <p class="text-body-secondary small mb-3">Select check-in & check-out dates to calculate total price.</p>
 
-        <form action="/listings/<%= listing._id %>/bookings" method="POST" id="bookingForm">
-
+        <form id="bookingForm">
           <div class="row g-2 mb-3">
             <div class="col-6">
-              <label class="form-label fw-semibold" style="font-size:0.8rem;">CHECK-IN</label>
-              <input type="text" id="checkInPicker" name="checkIn" class="form-control" placeholder="Add date" readonly required
-                style="border-radius:0.7rem; cursor:pointer;" />
+              <label class="form-label fw-semibold text-uppercase text-body-secondary" style="font-size:0.75rem; letter-spacing:0.5px;">CHECK-IN</label>
+              <input type="text" id="checkInPicker" name="checkIn" class="form-control" placeholder="Select date" readonly required
+                style="border-radius:0.75rem; cursor:pointer; font-weight:500;" />
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold" style="font-size:0.8rem;">CHECK-OUT</label>
-              <input type="text" id="checkOutPicker" name="checkOut" class="form-control" placeholder="Add date" readonly required
-                style="border-radius:0.7rem; cursor:pointer;" />
+              <label class="form-label fw-semibold text-uppercase text-body-secondary" style="font-size:0.75rem; letter-spacing:0.5px;">CHECK-OUT</label>
+              <input type="text" id="checkOutPicker" name="checkOut" class="form-control" placeholder="Select date" readonly required
+                style="border-radius:0.75rem; cursor:pointer; font-weight:500;" />
             </div>
           </div>
 
           <!-- Price breakdown (shown after dates selected) -->
-          <div id="priceBreakdown" class="mb-3 p-3 rounded-3" style="background:#f0f0f5; border:1px solid #d1d5db; display:none;">
-            <div class="d-flex justify-content-between" style="color:#1f2937; font-size:0.95rem;">
-              <span>₹<%= listing.price.toLocaleString("en-IN") %> × <span id="nightsCount">0</span> nights</span>
-              <span id="nightsTotal" style="font-weight:600;">₹0</span>
+          <div id="priceBreakdown" class="mb-3 p-3 rounded-3 shadow-sm border" style="background: var(--bs-tertiary-bg, rgba(255,255,255,0.04)); display:none;">
+            <div class="d-flex justify-content-between mb-2 text-body" style="font-size:0.95rem;">
+              <span>₹<%= listing.price.toLocaleString("en-IN") %> × <span id="nightsCount" class="fw-bold">0</span> nights</span>
+              <span id="nightsTotal" class="fw-bold">₹0</span>
             </div>
-            <div class="d-flex justify-content-between mt-2" style="font-size:0.9rem; color:#4b5563;">
+            <div class="d-flex justify-content-between mb-2 text-body-secondary" style="font-size:0.9rem;">
               <span>GST (18%)</span>
-              <span id="gstAmount" style="font-weight:600;">₹0</span>
+              <span id="gstAmount" class="fw-semibold">₹0</span>
             </div>
-            <hr class="my-2" style="border-color:#9ca3af;">
-            <div class="d-flex justify-content-between fw-bold p-2 rounded-2" style="background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; font-size:1.05rem;">
-              <span>Total <span style="font-size:0.75rem; font-weight:500;">(incl. GST)</span></span>
-              <span id="grandTotal">₹0</span>
+            <hr class="my-2" style="opacity:0.2;">
+            <div class="d-flex justify-content-between align-items-center fw-bold p-3 rounded-3 text-white shadow-sm" style="background: linear-gradient(135deg, #059669, #10b981); font-size:1.05rem;">
+              <span>Total Amount <span style="font-size:0.75rem; font-weight:400; opacity:0.9;">(incl. GST)</span></span>
+              <span id="grandTotal" style="font-size:1.25rem; font-weight:800;">₹0</span>
             </div>
           </div>
 
           <!-- Availability message -->
-          <div id="availMsg" class="mb-2"></div>
+          <div id="availMsg" class="mb-3"></div>
 
-          <button type="submit" id="bookBtn" class="btn btn-danger w-100" disabled
-            style="border-radius:0.8rem; font-size:1rem; padding:0.75rem;">
-            Reserve
+          <!-- Razorpay Payment Button -->
+          <button type="button" id="payRazorpayBtn" class="btn text-white w-100 py-3 fw-bold shadow" disabled
+            style="border-radius:0.8rem; font-size:1.05rem; background: linear-gradient(135deg, #0284c7, #2563eb); border:none; transition: all 0.2s;">
+            <i class="fa-solid fa-lock me-2"></i>Proceed to Pay with Razorpay
           </button>
-          <p class="text-center text-muted mt-2" style="font-size:0.8rem;">You won't be charged yet</p>
+          
+          <div class="d-flex align-items-center justify-content-center gap-2 mt-2 text-body-secondary" style="font-size:0.8rem;">
+            <i class="fa-solid fa-shield-halved text-success"></i>
+            <span>Razorpay Payment Gateway (Test Mode)</span>
+          </div>
         </form>
       <% } %>
 
@@ -301,11 +312,14 @@
 <script src="/js/map.js"></script>
 <!-- Flatpickr JS -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  const listingId    = "<%= listing._id %>";
+  const listingId     = "<%= listing._id %>";
   const pricePerNight = <%- listing.price %>;
-  let bookedRanges   = [];
+  let bookedRanges    = [];
 
   // ── Initialize both pickers immediately ──────────────────────────────────
   const checkInFp = flatpickr("#checkInPicker", {
@@ -342,7 +356,7 @@ document.addEventListener("DOMContentLoaded", function () {
       checkOutFp.set("disable", disabledDates);
     })
     .catch(function (err) {
-      console.warn("Could not load booked dates (calendar still usable):", err);
+      console.warn("Could not load booked dates:", err);
     });
 
   // ── Highlight booked days in red ─────────────────────────────────────────
@@ -363,14 +377,14 @@ document.addEventListener("DOMContentLoaded", function () {
   function updatePrice() {
     const checkIn   = checkInFp.selectedDates[0];
     const checkOut  = checkOutFp.selectedDates[0];
-    const bookBtn   = document.getElementById("bookBtn");
+    const payBtn    = document.getElementById("payRazorpayBtn");
     const breakdown = document.getElementById("priceBreakdown");
     const availMsg  = document.getElementById("availMsg");
 
-    if (!bookBtn) return; // owner view — no form
+    if (!payBtn) return; // owner view — no form
 
     if (!checkIn || !checkOut) {
-      bookBtn.disabled = true;
+      payBtn.disabled = true;
       if (breakdown) breakdown.style.display = "none";
       if (availMsg) availMsg.innerHTML = "";
       return;
@@ -389,14 +403,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     if (hasConflict) {
-      bookBtn.disabled = true;
+      payBtn.disabled = true;
       if (availMsg) availMsg.innerHTML =
-        '<div class="alert alert-danger py-2 mb-0" style="font-size:0.85rem;">⚠️ Some dates are already booked. Please choose different dates.</div>';
+        '<div class="alert text-white py-2.5 px-3 mb-0 border-0 fw-bold d-flex align-items-center gap-2 shadow-sm" style="background: linear-gradient(135deg, #dc2626, #ef4444); font-size:0.88rem; border-radius:0.75rem;"><i class="fa-solid fa-circle-exclamation fs-5 text-white"></i> Some dates are already booked. Please choose different dates.</div>';
       if (breakdown) breakdown.style.display = "none";
     } else {
-      bookBtn.disabled = false;
+      payBtn.disabled = false;
       if (availMsg) availMsg.innerHTML =
-        '<div class="alert alert-success py-2 mb-0" style="font-size:0.85rem;">✅ Dates available! Click Reserve to book.</div>';
+        '<div class="alert text-white py-2.5 px-3 mb-0 border-0 fw-bold d-flex align-items-center gap-2 shadow-sm" style="background: linear-gradient(135deg, #059669, #10b981); font-size:0.88rem; border-radius:0.75rem;"><i class="fa-solid fa-circle-check fs-5 text-white"></i> Dates available! Click button to proceed with Razorpay.</div>';
       if (document.getElementById("nightsCount"))
         document.getElementById("nightsCount").textContent = nights;
       if (document.getElementById("nightsTotal"))
@@ -407,6 +421,117 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("grandTotal").textContent = "₹" + total.toLocaleString("en-IN");
       if (breakdown) breakdown.style.display = "block";
     }
+  }
+
+  // ── Handle Razorpay Payment Trigger ─────────────────────────────────────
+  const payBtn = document.getElementById("payRazorpayBtn");
+  if (payBtn) {
+    payBtn.addEventListener("click", async function () {
+      const checkIn  = checkInFp.selectedDates[0];
+      const checkOut = checkOutFp.selectedDates[0];
+      if (!checkIn || !checkOut) return;
+
+      const checkInStr  = checkIn.toISOString().split("T")[0];
+      const checkOutStr = checkOut.toISOString().split("T")[0];
+
+      // Disable button & show spinner
+      const originalText = payBtn.innerHTML;
+      payBtn.disabled = true;
+      payBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Initializing Razorpay Test Mode...';
+
+      try {
+        const orderRes = await fetch("/listings/" + listingId + "/payment/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ checkIn: checkInStr, checkOut: checkOutStr }),
+        });
+
+        const orderData = await orderRes.json();
+        if (!orderData.success) {
+          alert("Could not create order: " + orderData.message);
+          payBtn.disabled = false;
+          payBtn.innerHTML = originalText;
+          return;
+        }
+
+        // Official Razorpay Checkout Options
+        const options = {
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: orderData.currency || "INR",
+          name: "Wanderlust Connect",
+          description: "Booking for " + orderData.listingTitle + " (" + orderData.nights + " night" + (orderData.nights > 1 ? "s" : "") + ")",
+          image: "https://cdn-icons-png.flaticon.com/512/201/201623.png",
+          order_id: orderData.orderId,
+          handler: function (response) {
+            verifyPayment({
+              checkIn: checkInStr,
+              checkOut: checkOutStr,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+          },
+          prefill: {
+            name: orderData.guestName,
+            email: orderData.guestEmail,
+          },
+          theme: {
+            color: "#0284c7",
+          },
+          modal: {
+            ondismiss: function () {
+              payBtn.disabled = false;
+              payBtn.innerHTML = originalText;
+            },
+          },
+        };
+
+        if (typeof Razorpay === "undefined") {
+          alert("Razorpay SDK failed to load. Please check your internet connection.");
+          payBtn.disabled = false;
+          payBtn.innerHTML = originalText;
+          return;
+        }
+
+        const rzp1 = new Razorpay(options);
+        rzp1.on("payment.failed", function (response) {
+          alert("Payment Failed: " + (response.error ? response.error.description : "Transaction declined."));
+          payBtn.disabled = false;
+          payBtn.innerHTML = originalText;
+        });
+        rzp1.open();
+
+      } catch (err) {
+        alert("Payment Error: " + err.message);
+        payBtn.disabled = false;
+        payBtn.innerHTML = originalText;
+      }
+
+      function verifyPayment(paymentPayload) {
+        payBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Verifying Payment with Razorpay...';
+        fetch("/listings/" + listingId + "/payment/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(paymentPayload),
+        })
+          .then((r) => r.json())
+          .then((resData) => {
+            if (resData.success) {
+              window.location.href = resData.redirectUrl;
+            } else {
+              alert("Payment verification failed: " + resData.message);
+              payBtn.disabled = false;
+              payBtn.innerHTML = originalText;
+            }
+          })
+          .catch((err) => {
+            alert("Verification error: " + err.message);
+            payBtn.disabled = false;
+            payBtn.innerHTML = originalText;
+          });
+      }
+    });
   }
 });
 </script>
