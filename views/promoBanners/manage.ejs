@@ -220,7 +220,13 @@
     <% for (let banner of banners) { %>
       <div class="banner-card">
         <span class="order-badge">#<%= banner.order %></span>
-        <img src="<%= banner.image.url %>" alt="<%= banner.title %>" class="banner-card-img" />
+        <% if (banner.mediaType === 'video' || (banner.videoUrl && banner.videoUrl.trim() !== '')) { %>
+          <video autoplay loop muted playsinline class="banner-card-img">
+            <source src="<%= banner.videoUrl %>" type="video/mp4" />
+          </video>
+        <% } else { %>
+          <img src="<%= banner.image ? banner.image.url : '' %>" alt="<%= banner.title %>" class="banner-card-img" />
+        <% } %>
         <div class="banner-card-body">
           <div class="banner-card-title"><%= banner.title %></div>
           <% if (banner.subtitle) { %>

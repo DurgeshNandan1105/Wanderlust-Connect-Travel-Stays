@@ -20,8 +20,15 @@
     <!-- Slides -->
     <div class="carousel-inner">
       <% promoBanners.forEach((banner, idx) => { %>
-        <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
-          <img src="<%= banner.image.url %>" alt="<%= banner.title %>" />
+        <div class="carousel-item <%= idx === 0 ? 'active' : '' %>" <% if (banner.mediaType === 'video') { %>data-bs-interval="15000"<% } %>>
+          <% if (banner.mediaType === 'video' || (banner.videoUrl && banner.videoUrl.trim() !== '')) { %>
+            <video autoplay loop muted playsinline preload="auto" poster="<%= banner.image ? banner.image.url : '' %>" class="promo-banner-video" oncanplay="this.play()">
+              <source src="<%= banner.videoUrl %>" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+          <% } else { %>
+            <img src="<%= banner.image ? banner.image.url : '' %>" alt="<%= banner.title %>" />
+          <% } %>
 
           <% if (banner.discountBadge) { %>
             <span class="promo-discount-badge"><%= banner.discountBadge %></span>
@@ -33,7 +40,7 @@
               <% if (banner.subtitle) { %>
                 <div class="promo-slide-subtitle"><%= banner.subtitle %></div>
               <% } %>
-              <a href="<%= banner.link || '/listings' %>" class="promo-slide-btn">
+              <a href="<%= (banner.link && banner.link !== '/listings') ? banner.link : 'https://wanderlust-connect-travel-stays.onrender.com/listings' %>" class="promo-slide-btn">
                 Explore Now <i class="fa-solid fa-arrow-right"></i>
               </a>
             </div>

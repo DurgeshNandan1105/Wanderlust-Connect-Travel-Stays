@@ -16,13 +16,31 @@ module.exports.renderNewForm = (req, res) => {
 // Create a new banner
 module.exports.createBanner = async (req, res) => {
   const file = req.file;
-  if (!file) {
+  const bannerData = req.body.banner || {};
+  const isVideo = bannerData.mediaType === "video";
+
+  if (!isVideo && !file) {
     req.flash("error", "Banner image is required!");
     return res.redirect("/promo-banners/new");
   }
 
-  const newBanner = new PromoBanner(req.body.banner);
-  newBanner.image = { url: file.path, filename: file.filename };
+  if (isVideo && !bannerData.videoUrl && !file) {
+    req.flash("error", "Please provide a video URL or upload a video file!");
+    return res.redirect("/promo-banners/new");
+  }
+
+  const newBanner = new PromoBanner(bannerData);
+
+  if (file) {
+    if (isVideo) {
+      newBanner.videoUrl = file.path;
+    } else {
+      newBanner.image = { url: file.path, filename: file.filename };
+    }
+  } else if (!isVideo && !newBanner.image?.url) {
+    newBanner.image = { url: "https://images.unsplash.com/photo-1488646953014-85cb44e25828", filename: "default" };
+  }
+
   newBanner.createdBy = req.user._id;
 
   await newBanner.save();

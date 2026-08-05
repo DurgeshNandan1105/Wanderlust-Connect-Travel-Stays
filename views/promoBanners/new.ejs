@@ -157,6 +157,18 @@
     </div>
 
     <div class="mb-3">
+      <label class="form-label">Banner Media Type *</label>
+      <div class="btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="banner[mediaType]" id="mediaTypeImage" value="image" checked autocomplete="off" onchange="toggleMediaFields()">
+        <label class="btn btn-outline-primary" for="mediaTypeImage"><i class="fa-solid fa-image"></i> Image Banner</label>
+
+        <input type="radio" class="btn-check" name="banner[mediaType]" id="mediaTypeVideo" value="video" autocomplete="off" onchange="toggleMediaFields()">
+        <label class="btn btn-outline-primary" for="mediaTypeVideo"><i class="fa-solid fa-video"></i> Video Banner (No Sound)</label>
+      </div>
+    </div>
+
+    <!-- Image Upload Section -->
+    <div class="mb-3" id="imageSection">
       <label class="form-label">Banner Image *</label>
       <div class="img-preview-box" id="imgPreviewBox" onclick="document.getElementById('bannerImage').click()">
         <div class="preview-placeholder" id="previewPlaceholder">
@@ -166,7 +178,21 @@
         </div>
         <img id="imgPreview" src="" alt="" style="display:none;" />
       </div>
-      <input type="file" id="bannerImage" name="bannerImage" accept="image/*" style="display:none;" required />
+      <input type="file" id="bannerImage" name="bannerImage" accept="image/*" style="display:none;" />
+    </div>
+
+    <!-- Video URL / Path Section -->
+    <div class="mb-3" id="videoSection" style="display: none;">
+      <label for="videoUrl" class="form-label">Video Path or URL *</label>
+      <input type="text" class="form-control" id="videoUrl" name="banner[videoUrl]"
+        placeholder="e.g. /videos/banner1.mp4 or https://example.com/video.mp4" />
+      <div class="form-hint">Tip: Place your downloaded MP4 file in <code>public/videos/</code> folder and enter <code>/videos/your-file.mp4</code></div>
+
+      <!-- Live Video Preview -->
+      <div class="mt-2 text-center" id="videoPreviewContainer" style="display: none;">
+        <p class="form-hint mb-1">Video Preview (Muted / No Sound):</p>
+        <video id="videoPreview" autoplay loop muted playsinline style="max-width: 100%; max-height: 200px; border-radius: 12px; object-fit: cover;"></video>
+      </div>
     </div>
 
     <div class="row">
@@ -198,6 +224,22 @@
 </div>
 
 <script>
+  function toggleMediaFields() {
+    const isVideo = document.getElementById('mediaTypeVideo').checked;
+    const imageSection = document.getElementById('imageSection');
+    const videoSection = document.getElementById('videoSection');
+    const bannerImageInput = document.getElementById('bannerImage');
+
+    if (isVideo) {
+      imageSection.style.display = 'none';
+      videoSection.style.display = 'block';
+      bannerImageInput.removeAttribute('required');
+    } else {
+      imageSection.style.display = 'block';
+      videoSection.style.display = 'none';
+    }
+  }
+
   const fileInput = document.getElementById('bannerImage');
   const imgPreview = document.getElementById('imgPreview');
   const previewPlaceholder = document.getElementById('previewPlaceholder');
@@ -211,6 +253,20 @@
         previewPlaceholder.style.display = 'none';
       };
       reader.readAsDataURL(this.files[0]);
+    }
+  });
+
+  const videoUrlInput = document.getElementById('videoUrl');
+  const videoPreview = document.getElementById('videoPreview');
+  const videoPreviewContainer = document.getElementById('videoPreviewContainer');
+
+  videoUrlInput.addEventListener('input', function () {
+    const val = this.value.trim();
+    if (val) {
+      videoPreview.src = val;
+      videoPreviewContainer.style.display = 'block';
+    } else {
+      videoPreviewContainer.style.display = 'none';
     }
   });
 </script>

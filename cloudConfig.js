@@ -12,7 +12,8 @@ const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
     folder: 'Wanderlust',
-    allowdFormats: ["png","jpg","jpeg"],
+    allowed_formats: ["png", "jpg", "jpeg", "webp", "mp4", "mov", "webm", "mkv"],
+    resource_type: "auto",
   },
 });
 

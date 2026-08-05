@@ -10,16 +10,25 @@ const promoBannerSchema = new Schema({
     type: String,
     default: "",
   },
+  mediaType: {
+    type: String,
+    enum: ["image", "video"],
+    default: "image",
+  },
+  videoUrl: {
+    type: String,
+    default: "",
+  },
   image: {
     url: {
       type: String,
-      required: true,
+      default: "",
     },
     filename: String,
   },
   link: {
     type: String,
-    default: "/listings",
+    default: "https://wanderlust-connect-travel-stays.onrender.com/listings",
   },
   discountBadge: {
     type: String,
