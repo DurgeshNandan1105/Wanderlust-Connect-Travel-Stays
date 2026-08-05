@@ -63,8 +63,11 @@
                                         <div class="fw-bold text-success fs-5">₹<%= listing.price.toLocaleString('en-IN') %><span class="fs-6 text-muted fw-normal">/night</span></div>
                                     </div>
                                     
-                                    <p class="card-text text-muted small mb-3">
-                                        <i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= listing.location %>, <%= listing.country %>
+                                    <p class="card-text text-muted small mb-3 d-flex align-items-center gap-2 flex-wrap">
+                                        <span><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= listing.location %>, <%= listing.country %></span>
+                                        <% if (listing.category) { %>
+                                            <span class="badge rounded-pill text-bg-light border text-body-secondary fw-normal" style="font-size: 0.72rem;"><%= listing.category %></span>
+                                        <% } %>
                                     </p>
                                     
                                     <div class="d-flex align-items-center mb-3 p-2 bg-body rounded-3">

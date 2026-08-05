@@ -102,8 +102,27 @@
             <span style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 12px; font-weight: 600; margin-left: 0.3rem;">✅ Verified Host</span>
           <% } %>
         </p>
+        <%
+          const categoryIconMap = {
+            'Trending': '🔥',
+            'Rooms': '🛏️',
+            'Iconic cities': '🏙️',
+            'Mountains': '⛰️',
+            'Castles': '🏰',
+            'Amazing Pools': '🏊',
+            'Camping': '⛺',
+            'Farms': '🐄',
+            'Arctic': '❄️',
+            'Domes': '🏔️',
+            'Boats': '🚢'
+          };
+        %>
         <p class="card-text"><i><%= listing.description %></i></p>
         <p>
+          <strong>Category:</strong>
+          <span class="badge rounded-pill text-bg-light border text-body-secondary ms-1 px-2 py-1" style="font-size: 0.82rem; font-weight: 500;">
+            <%= categoryIconMap[listing.category] || '📍' %> <%= listing.category || 'Trending' %>
+          </span><br>
           <strong>Price:</strong> ₹<%= listing.price.toLocaleString("en-IN") %> <br>
           <strong>Location:</strong> <%= listing.location %> <br>
           <strong>Country:</strong> <%= listing.country %>
