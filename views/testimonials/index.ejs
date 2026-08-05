@@ -96,7 +96,7 @@
   /* Star rating input */
   .star-rating-input {
     display: flex;
-    gap: 0.3rem;
+    gap: 0.4rem;
     margin-bottom: 1rem;
   }
   .star-rating-input input[type="radio"] {
@@ -107,16 +107,10 @@
     color: #d1d5db;
     cursor: pointer;
     transition: color 0.15s ease, transform 0.15s ease;
+    user-select: none;
   }
-  .star-rating-input label:hover,
-  .star-rating-input label:hover ~ label {
-    transform: scale(1.1);
-  }
-  .star-rating-input input:checked ~ label {
-    color: #d1d5db;
-  }
-  .star-rating-input label.active {
-    color: #f59e0b;
+  .star-rating-input label:hover {
+    transform: scale(1.2);
   }
 
   .testi-submit-btn {
@@ -388,16 +382,16 @@
             <!-- Star Rating -->
             <label class="form-label fw-semibold" style="font-size:0.85rem;">YOUR RATING</label>
             <div class="star-rating-input" id="starRating">
-              <input type="radio" name="rating" value="5" id="star5" />
-              <label for="star5" data-value="5">★</label>
-              <input type="radio" name="rating" value="4" id="star4" />
-              <label for="star4" data-value="4">★</label>
-              <input type="radio" name="rating" value="3" id="star3" />
-              <label for="star3" data-value="3">★</label>
+              <input type="radio" name="rating" value="1" id="star1" required />
+              <label for="star1" data-value="1" title="1 Star">★</label>
               <input type="radio" name="rating" value="2" id="star2" />
-              <label for="star2" data-value="2">★</label>
-              <input type="radio" name="rating" value="1" id="star1" />
-              <label for="star1" data-value="1">★</label>
+              <label for="star2" data-value="2" title="2 Stars">★</label>
+              <input type="radio" name="rating" value="3" id="star3" />
+              <label for="star3" data-value="3" title="3 Stars">★</label>
+              <input type="radio" name="rating" value="4" id="star4" />
+              <label for="star4" data-value="4" title="4 Stars">★</label>
+              <input type="radio" name="rating" value="5" id="star5" />
+              <label for="star5" data-value="5" title="5 Stars">★</label>
             </div>
 
             <!-- Comment -->
@@ -484,32 +478,39 @@
     const labels = container.querySelectorAll("label");
     const inputs = container.querySelectorAll("input");
 
+    function highlightStars(val) {
+      labels.forEach((l) => {
+        const lv = parseInt(l.getAttribute("data-value"));
+        l.style.color = lv <= val ? "#f59e0b" : "#d1d5db";
+      });
+    }
+
+    inputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        highlightStars(parseInt(input.value));
+      });
+    });
+
     labels.forEach((label) => {
       label.addEventListener("click", () => {
         const val = parseInt(label.getAttribute("data-value"));
-        labels.forEach((l) => {
-          const lv = parseInt(l.getAttribute("data-value"));
-          l.classList.toggle("active", lv >= val);
-        });
+        const radio = document.getElementById("star" + val);
+        if (radio) {
+          radio.checked = true;
+          highlightStars(val);
+        }
       });
 
       label.addEventListener("mouseenter", () => {
         const val = parseInt(label.getAttribute("data-value"));
-        labels.forEach((l) => {
-          const lv = parseInt(l.getAttribute("data-value"));
-          l.style.color = lv >= val ? "#f59e0b" : "#d1d5db";
-        });
+        highlightStars(val);
       });
     });
 
     container.addEventListener("mouseleave", () => {
       const checked = container.querySelector("input:checked");
       if (checked) {
-        const val = parseInt(checked.value);
-        labels.forEach((l) => {
-          const lv = parseInt(l.getAttribute("data-value"));
-          l.style.color = lv >= val ? "#f59e0b" : "#d1d5db";
-        });
+        highlightStars(parseInt(checked.value));
       } else {
         labels.forEach((l) => (l.style.color = "#d1d5db"));
       }

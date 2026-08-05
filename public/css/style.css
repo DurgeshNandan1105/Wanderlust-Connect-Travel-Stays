@@ -9,7 +9,8 @@ body {
     flex: 1;
 }
 .navbar {
-    height: 5rem;
+    min-height: 4.5rem;
+    height: auto;
     background-color: var(--bs-body-bg);
 }
 

@@ -30,16 +30,20 @@
 </html>
 
 <script>
-  const switchInput = document.getElementById("themeSwitch");
+  const switchInputs = document.querySelectorAll(".theme-toggle-switch");
   const html = document.documentElement;
-
 
   const savedTheme = localStorage.getItem("theme") || "light";
   html.setAttribute("data-bs-theme", savedTheme);
-  switchInput.checked = savedTheme === "dark";
-  switchInput.addEventListener("change", () => {
-    const theme = switchInput.checked ? "dark" : "light";
-    html.setAttribute("data-bs-theme", theme);
-    localStorage.setItem("theme", theme);
+
+  switchInputs.forEach(sw => {
+    sw.checked = savedTheme === "dark";
+    sw.addEventListener("change", (e) => {
+      const isDark = e.target.checked;
+      switchInputs.forEach(s => s.checked = isDark);
+      const theme = isDark ? "dark" : "light";
+      html.setAttribute("data-bs-theme", theme);
+      localStorage.setItem("theme", theme);
+    });
   });
 </script>

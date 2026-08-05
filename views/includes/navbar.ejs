@@ -52,11 +52,15 @@
 /* Navbar responsive — collapse until lg (992px) */
 @media (max-width: 991.98px) {
   .navbar {
+    height: auto !important;
+    min-height: 4.5rem;
     padding: 0.5rem 0.75rem;
   }
 
   .navbar-collapse {
-    padding: 0.5rem 0;
+    padding: 0.75rem 0.5rem;
+    background-color: var(--bs-body-tertiary);
+    border-radius: 0 0 12px 12px;
   }
 
   .nav-search-form {
@@ -120,7 +124,7 @@
         <% if(!currUser) { %>
           <!-- Unauthenticated -->
           <a class="nav-link" href="/become-host">Become a Host</a>
-          <a class="nav-link" href="/Signup"><b>SignUp</b></a>
+          <a class="nav-link" href="/signup"><b>SignUp</b></a>
           <a class="nav-link" href="/login"><b>Log in</b></a>
         <% } %>
         
@@ -163,3 +167,22 @@
     </div>
   </div>
 </nav>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const navCollapse = document.getElementById('navbarNavAltMarkup');
+    if (!navCollapse) return;
+
+    // Automatically collapse mobile navbar when scrolling down
+    let lastScrollY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      if (Math.abs(window.scrollY - lastScrollY) > 10) {
+        if (navCollapse.classList.contains('show')) {
+          const bsCollapse = bootstrap.Collapse.getInstance(navCollapse) || new bootstrap.Collapse(navCollapse, { toggle: false });
+          bsCollapse.hide();
+        }
+        lastScrollY = window.scrollY;
+      }
+    }, { passive: true });
+  });
+</script>
