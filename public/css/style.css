@@ -219,6 +219,10 @@ body {
   line-height: 1.45;
 }
 
+.promo-slide-subtitle:last-child {
+  margin-bottom: 0;
+}
+
 .promo-slide-btn {
   display: inline-flex;
   align-items: center;

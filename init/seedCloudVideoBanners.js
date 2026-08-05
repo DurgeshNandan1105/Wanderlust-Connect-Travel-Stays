@@ -21,7 +21,7 @@ async function main() {
       videoUrl: "/videos/banner-video-1.mp4",
       image: { url: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" },
       link: targetLink,
-      discountBadge: "EXPLORE",
+      discountBadge: "",
       isActive: true,
       order: 1
     },
@@ -32,7 +32,7 @@ async function main() {
       videoUrl: "/videos/banner-video-2.mp4",
       image: { url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" },
       link: targetLink,
-      discountBadge: "FEATURED",
+      discountBadge: "",
       isActive: true,
       order: 2
     },
@@ -72,7 +72,7 @@ async function main() {
   ];
 
   await PromoBanner.insertMany(banners);
-  console.log("Successfully updated all 5 banners with Render link on Atlas DB!");
+  console.log("Successfully updated banners (removed video badge) on Atlas DB!");
   process.exit(0);
 }
 

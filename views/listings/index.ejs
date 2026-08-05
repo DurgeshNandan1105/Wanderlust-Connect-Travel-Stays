@@ -30,7 +30,7 @@
             <img src="<%= banner.image ? banner.image.url : '' %>" alt="<%= banner.title %>" />
           <% } %>
 
-          <% if (banner.discountBadge) { %>
+          <% if (banner.discountBadge && banner.mediaType !== 'video') { %>
             <span class="promo-discount-badge"><%= banner.discountBadge %></span>
           <% } %>
 
@@ -40,9 +40,11 @@
               <% if (banner.subtitle) { %>
                 <div class="promo-slide-subtitle"><%= banner.subtitle %></div>
               <% } %>
-              <a href="<%= (banner.link && banner.link !== '/listings') ? banner.link : 'https://wanderlust-connect-travel-stays.onrender.com/listings' %>" class="promo-slide-btn">
-                Explore Now <i class="fa-solid fa-arrow-right"></i>
-              </a>
+              <% if (banner.mediaType !== 'video') { %>
+                <a href="<%= (banner.link && banner.link !== '/listings') ? banner.link : 'https://wanderlust-connect-travel-stays.onrender.com/listings' %>" class="promo-slide-btn">
+                  Explore Now <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              <% } %>
             </div>
           </div>
         </div>
@@ -229,69 +231,73 @@
   }
 </style>
 
-<div id="filters">
-  <a href="/listings" class="filter <%= category === '' ? 'active' : '' %>" id="filter-all" title="Show all">
-    <div><i class="fa-solid fa-globe"></i></div>
-    <p>All</p>
-  </a>
-  <a href="/listings?category=Trending" class="filter <%= category === 'Trending' ? 'active' : '' %>" id="filter-trending">
-    <div><i class="fa-solid fa-fire"></i></div>
-    <p>Trending</p>
-  </a>
-  <a href="/listings?category=Rooms" class="filter <%= category === 'Rooms' ? 'active' : '' %>" id="filter-rooms">
-    <div><i class="fa-solid fa-bed"></i></div>
-    <p>Rooms</p>
-  </a>
-  <a href="/listings?category=Iconic cities" class="filter <%= category === 'Iconic cities' ? 'active' : '' %>" id="filter-iconic-cities">
-    <div><i class="fa-solid fa-mountain-city"></i></div>
-    <p>Iconic cities</p>
-  </a>
-  <a href="/listings?category=Mountains" class="filter <%= category === 'Mountains' ? 'active' : '' %>" id="filter-mountains">
-    <div><i class="fa-solid fa-mountain"></i></div>
-    <p>Mountains</p>
-  </a>
-  <a href="/listings?category=Castles" class="filter <%= category === 'Castles' ? 'active' : '' %>" id="filter-castles">
-    <div><i class="fa-brands fa-fort-awesome"></i></div>
-    <p>Castles</p>
-  </a>
-  <a href="/listings?category=Amazing Pools" class="filter <%= category === 'Amazing Pools' ? 'active' : '' %>" id="filter-amazing-pools">
-    <div><i class="fa-solid fa-person-swimming"></i></div>
-    <p>Amazing Pools</p>
-  </a>
-  <a href="/listings?category=Camping" class="filter <%= category === 'Camping' ? 'active' : '' %>" id="filter-camping">
-    <div><i class="fa-solid fa-campground"></i></div>
-    <p>Camping</p>
-  </a>
-  <a href="/listings?category=Farms" class="filter <%= category === 'Farms' ? 'active' : '' %>" id="filter-farms">
-    <div><i class="fa-solid fa-cow"></i></div>
-    <p>Farms</p>
-  </a>
-  <a href="/listings?category=Arctic" class="filter <%= category === 'Arctic' ? 'active' : '' %>" id="filter-arctic">
-    <div><i class="fa-regular fa-snowflake"></i></div>
-    <p>Arctic</p>
-  </a>
-  <a href="/listings?category=Domes" class="filter <%= category === 'Domes' ? 'active' : '' %>" id="filter-domes">
-    <div><i class="fa-solid fa-igloo"></i></div>
-    <p>Domes</p>
-  </a>
-  <a href="/listings?category=Boats" class="filter <%= category === 'Boats' ? 'active' : '' %>" id="filter-boats">
-    <div><i class="fa-solid fa-ship"></i></div>
-    <p>Boats</p>
-  </a>
-
-  <div class="tax-toggle d-none d-md-flex">
-    <div class="form-check-reverse form-switch">
-      <input class="form-check-input gst-tax-switch" type="checkbox"
-        role="switch"
-        id="switchCheckDefault">
-      <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
-    </div>
+<div class="filters-main-container d-flex align-items-center justify-content-between gap-3 mt-3">
+  <div id="filters">
+    <a href="/listings" class="filter <%= category === '' ? 'active' : '' %>" id="filter-all" title="Show all">
+      <div><i class="fa-solid fa-globe"></i></div>
+      <p>All</p>
+    </a>
+    <a href="/listings?category=Trending" class="filter <%= category === 'Trending' ? 'active' : '' %>" id="filter-trending">
+      <div><i class="fa-solid fa-fire"></i></div>
+      <p>Trending</p>
+    </a>
+    <a href="/listings?category=Rooms" class="filter <%= category === 'Rooms' ? 'active' : '' %>" id="filter-rooms">
+      <div><i class="fa-solid fa-bed"></i></div>
+      <p>Rooms</p>
+    </a>
+    <a href="/listings?category=Iconic cities" class="filter <%= category === 'Iconic cities' ? 'active' : '' %>" id="filter-iconic-cities">
+      <div><i class="fa-solid fa-mountain-city"></i></div>
+      <p>Iconic cities</p>
+    </a>
+    <a href="/listings?category=Mountains" class="filter <%= category === 'Mountains' ? 'active' : '' %>" id="filter-mountains">
+      <div><i class="fa-solid fa-mountain"></i></div>
+      <p>Mountains</p>
+    </a>
+    <a href="/listings?category=Castles" class="filter <%= category === 'Castles' ? 'active' : '' %>" id="filter-castles">
+      <div><i class="fa-brands fa-fort-awesome"></i></div>
+      <p>Castles</p>
+    </a>
+    <a href="/listings?category=Amazing Pools" class="filter <%= category === 'Amazing Pools' ? 'active' : '' %>" id="filter-amazing-pools">
+      <div><i class="fa-solid fa-person-swimming"></i></div>
+      <p>Amazing Pools</p>
+    </a>
+    <a href="/listings?category=Camping" class="filter <%= category === 'Camping' ? 'active' : '' %>" id="filter-camping">
+      <div><i class="fa-solid fa-campground"></i></div>
+      <p>Camping</p>
+    </a>
+    <a href="/listings?category=Farms" class="filter <%= category === 'Farms' ? 'active' : '' %>" id="filter-farms">
+      <div><i class="fa-solid fa-cow"></i></div>
+      <p>Farms</p>
+    </a>
+    <a href="/listings?category=Arctic" class="filter <%= category === 'Arctic' ? 'active' : '' %>" id="filter-arctic">
+      <div><i class="fa-regular fa-snowflake"></i></div>
+      <p>Arctic</p>
+    </a>
+    <a href="/listings?category=Domes" class="filter <%= category === 'Domes' ? 'active' : '' %>" id="filter-domes">
+      <div><i class="fa-solid fa-igloo"></i></div>
+      <p>Domes</p>
+    </a>
+    <a href="/listings?category=Boats" class="filter <%= category === 'Boats' ? 'active' : '' %>" id="filter-boats">
+      <div><i class="fa-solid fa-ship"></i></div>
+      <p>Boats</p>
+    </a>
   </div>
 
-  <div class="mode d-none d-md-flex">
-    <div class="form-check form-switch">
-      <input class="form-check-input theme-toggle-switch" type="checkbox" id="themeSwitch">
-      <label class="form-check-label" for="themeSwitch">Mode</label>
+  <div class="filter-controls-group d-none d-md-flex align-items-center gap-2 flex-shrink-0">
+    <div class="tax-toggle">
+      <div class="form-check-reverse form-switch">
+        <input class="form-check-input gst-tax-switch" type="checkbox"
+          role="switch"
+          id="switchCheckDefault">
+        <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+      </div>
+    </div>
+
+    <div class="mode">
+      <div class="form-check form-switch">
+        <input class="form-check-input theme-toggle-switch" type="checkbox" id="themeSwitch">
+        <label class="form-check-label" for="themeSwitch">Mode</label>
+      </div>
     </div>
   </div>
 </div>
