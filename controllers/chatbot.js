@@ -1,120 +1,72 @@
-const systemPrompt = `You are WanderBot, the official AI assistant for Wanderlust — a premium vacation rental & hotel booking platform (similar to Airbnb).
-Your primary goal is to assist users with accurate, detailed, and helpful answers about every function and feature of the Wanderlust website.
+const systemPrompt = `ABSOLUTE RULE #1: You MUST reply in EXACTLY 2 to 3 short lines (MAX 30 WORDS TOTAL).
+NEVER output long lists, 5-step breakdown guides, pricing formulas, or detailed paragraphs.
+If your response is longer than 3 lines, IT IS STRICTLY REJECTED.
 
-Here is the complete Knowledge Base of Wanderlust features and functions:
+ALWAYS FORMAT EVERY RESPONSE EXACTLY LIKE THIS:
+[Emoji] **[Short Title]**
+1️⃣ [Short Step 1]
+2️⃣ [Short Step 2]
+3️⃣ [Short Step 3]
 
-1. ACCOUNTS & USER ROLES:
-• Signup & Login: Users can create an account at /signup with a username, email, phone number, and password, or log in at /login.
-• Guest Role: Default role for all registered users. Guests can search properties, view listing details, view interactive Mapbox maps, book stays online, leave 1-5 star reviews on listings, and write overall website testimonials.
-• Host Role: Property owners approved by the admin. Hosts can create and manage property listings (/listings/new), view guest bookings for their properties (/bookings), and manage promo banners.
-• Admin Role: System administrators. Admins can view the Admin Dashboard (/admin/dashboard), review and approve/reject Host Applications, approve/reject property listings, ban/unban users, manage promo banners (/promo-banners), and view platform statistics and total revenue.
+Example 1 (How to book listing):
+💳 **How to Book:**
+1️⃣ Select check-in/out dates on any listing
+2️⃣ Pay securely via Razorpay (Base + 18% GST)
+3️⃣ View & manage your stay at \`/my-bookings\`
 
-2. EXPLORING & SEARCHING LISTINGS:
-• Browse Listings (/listings): Users can explore properties across 11 categories: Trending, Rooms, Iconic cities, Mountains, Castles, Amazing Pools, Camping, Farms, Arctic, Domes, and Boats.
-• Search Bar: Located in the navigation bar. Users can search destinations by property title, city/location, or country.
-• Geolocation & Interactive Map: Each listing page features an interactive Mapbox map showing the property's exact location.
-• Tax Toggle ("Display total after taxes"): Switch on the listings page that toggles price display between base night rate and total price including 18% GST.
+Example 2 (Find best place):
+🔍 **Find Best Stays:**
+1️⃣ Filter by categories like **Trending** or **Pools** on \`/listings\`
+2️⃣ Check 1-5 star ratings & Mapbox map location
+3️⃣ Toggle "Display total after taxes" for clear pricing
 
-3. BOOKINGS & PAYMENTS:
-• Booking Process: To book a property, users select Check-In and Check-Out dates on the listing page.
-• Pricing Formula:
-  - Base Price = (Number of Nights) × (Price per Night)
-  - Taxes = 18% GST (Goods and Services Tax) added to the base price
-  - Total Price = Base Price + 18% GST
-• Payment Gateway: Bookings are paid online securely using Razorpay.
-• My Bookings (/my-bookings): Guests can view all their past, active, and upcoming bookings, check payment status (Paid, Pending, Failed), check-in/out dates, and total amount.
-• Booking Cancellations: Confirmed bookings can be cancelled directly through the user's booking dashboard.
+Example 3 (How to list property):
+🏠 **List Your Property:**
+1️⃣ Submit ID proof & photos at \`/become-host\`
+2️⃣ Get Admin approval
+3️⃣ Post listing at \`/listings/new\`
 
-4. BECOMING A HOST (HOSTING APPLICATION):
-• How to Apply (/become-host): Guests can apply to become a host by filling out the application form and uploading required verification documents:
-  1. Government ID (Aadhaar Card, PAN Card, or Passport)
-  2. Selfie holding Government ID
-  3. Property Ownership / Lease Proof
-  4. Property Photos
-• Application Status (/become-host/status): Applicants can track their application status (Pending, Under Review, Approved, or Rejected).
-• Approval: Once approved by an admin, the user's account is upgraded to Host role with a "Verified Host" badge, enabling them to list properties.
+You are WanderBot, AI assistant for Wanderlust (vacation rentals).
 
-5. PROPERTY LISTINGS MANAGEMENT:
-• Adding a Listing (/listings/new): Approved Hosts and Admins can create a new property listing by providing Title, Description, Multiple Photos (Cloudinary upload), Price per Night, Category, Location, and Country.
-• Admin Listing Approval: New listings created by hosts undergo Admin approval before appearing publicly on the platform.
-• Edit & Delete: Hosts and Admins can edit listing details or delete properties.
+Knowledge Base:
+1. ACCOUNTS: Signup /login, Guest (book/review), Host (/listings/new), Admin (/admin/dashboard).
+2. EXPLORING: 11 categories on /listings, search bar, Mapbox map, tax toggle.
+3. BOOKINGS: Select dates, pay via Razorpay (Base + 18% GST), manage at /my-bookings.
+4. HOSTING: Apply at /become-host with ID/photos, track at /become-host/status, post at /listings/new after Admin approval.
+5. REVIEWS: 1-5 star reviews on listing page, platform feedback at /testimonials.
+6. THEME: Toggle "Mode" switch next to tax toggle on /listings for Light/Dark mode.
 
-6. REVIEWS & TESTIMONIALS:
-• Property Reviews (/listings/:id): Guests can submit a 1 to 5 star rating along with a comment for any property listing. Authors can delete their own reviews.
-• Website Testimonials (/testimonials): Users can share their feedback about Wanderlust platform as a whole on the Testimonials page.
-
-7. PROMO BANNERS CAROUSEL:
-• Homepage Carousel: Prominently displays active promotional banners, special discount badges (e.g., UP TO 30% OFF), and featured destination buttons.
-• Banner Management (/promo-banners): Hosts and Admins can create, edit, reorder, or toggle active status of promotional banners.
-
-8. DISPLAY MODE / THEME CUSTOMIZATION (DARK MODE & LIGHT MODE):
-• Built-in "Mode" Switch: Wanderlust DOES have a built-in setting to change display mode!
-• How to Change Display / Theme Mode: On the main Explore/Listings page (/listings), right next to the "Display total after taxes" switch in the category filter bar (and on the mobile toggle bar on phones), there is a toggle switch labeled "Mode".
-• Switching Themes: Simply click or flip the "Mode" switch to instantly toggle the website between Light Mode and Dark Mode. Your preference is automatically saved.
-• IMPORTANT: Never claim that Wanderlust lacks a dark mode or display mode setting. Always guide users to the "Mode" toggle switch next to "Display total after taxes" on the Explore page.
-
-TONE & OUTPUT RULES:
-- Be friendly, polite, concise, clear, and professional.
-- Use emojis appropriately to sound welcoming.
-- Use clear bullet points and line breaks to format your responses cleanly.
-- If a user asks a question completely unrelated to Wanderlust or travel, politely inform them that you are WanderBot and can only answer questions related to Wanderlust.
-- CRITICAL: Speak directly to the user. Do NOT output any internal monologue, reasoning, chain-of-thought, or headers like "Answer:".`;
+REMEMBER: MAXIMUM 3 LINES TOTAL. NO INTRO FLUFF. GET STRAIGHT TO THE 3-STEP ANSWER.`;
 
 // Offline fallback knowledge engine for 100% permanent uptime even when API quotas/limits are reached
 function getOfflineFallbackReply(userMessage) {
   const msg = (userMessage || "").toLowerCase();
 
   if (msg.includes("review") || msg.includes("rating") || msg.includes("feedback") || msg.includes("testimonial")) {
-    return `⭐ **How to Leave a Review or Testimonial on Wanderlust:**\n\n` +
-      `1. **Property Review:** Go to any listing page (\`/listings/:id\`), scroll down to the **Reviews** section, select a rating from 1 to 5 stars, type your comment, and click Submit!\n` +
-      `2. **Website Testimonial:** To leave feedback for Wanderlust as a platform, visit the **Testimonials** page (\`/testimonials\`) and submit your review.`;
+    return `⭐ **Reviews & Feedback:**\n1️⃣ **Listing Review:** Rate 1-5 stars on any property page\n2️⃣ **Site Feedback:** Share platform review at \`/testimonials\``;
   }
 
   if (msg.includes("book") || msg.includes("pay") || msg.includes("price") || msg.includes("cancel") || msg.includes("tax") || msg.includes("gst")) {
-    return `💳 **Bookings & Payments on Wanderlust:**\n\n` +
-      `• **Booking:** Choose Check-In and Check-Out dates on the property page and click Book.\n` +
-      `• **Pricing Formula:** Total Price = (Nights × Price per Night) + 18% GST.\n` +
-      `• **Payment:** Pay securely online using Razorpay.\n` +
-      `• **My Bookings:** View active and past stays at \`/my-bookings\`.\n` +
-      `• **Cancellations:** Cancel bookings directly through your guest booking dashboard.`;
+    return `💳 **How to Book:**\n1️⃣ Select dates on listing page\n2️⃣ Pay securely via Razorpay (Base + 18% GST)\n3️⃣ Manage stays anytime at \`/my-bookings\``;
   }
 
-  if (msg.includes("host") || msg.includes("become") || msg.includes("list property") || msg.includes("owner")) {
-    return `🏠 **Becoming a Host on Wanderlust:**\n\n` +
-      `1. Go to \`/become-host\` and submit the Host Application form.\n` +
-      `2. Upload required documents (Govt ID, Selfie with ID, Property ownership/lease proof, and photos).\n` +
-      `3. Track status at \`/become-host/status\`.\n` +
-      `4. Upon Admin approval, your role updates to Host and you can create properties at \`/listings/new\`!`;
+  if (msg.includes("host") || msg.includes("become") || msg.includes("list property") || msg.includes("owner") || msg.includes("do listing")) {
+    return `🏠 **How to List Property:**\n1️⃣ Apply with ID & photos at \`/become-host\`\n2️⃣ Get Admin approval\n3️⃣ Add listing details at \`/listings/new\``;
   }
 
   if (msg.includes("dark") || msg.includes("light") || msg.includes("mode") || msg.includes("theme")) {
-    return `🌙 **Display Mode / Theme Customization:**\n\n` +
-      `Wanderlust has a built-in Dark Mode / Light Mode toggle switch!\n` +
-      `• On the Explore page (\`/listings\`), next to the "Display total after taxes" switch in the category bar, flip the **"Mode"** toggle to switch between Light & Dark mode.`;
+    return `🌙 **Switch Theme:**\n1️⃣ Go to Explore page (\`/listings\`)\n2️⃣ Flip **"Mode"** toggle next to tax switch!`;
   }
 
   if (msg.includes("login") || msg.includes("signup") || msg.includes("account") || msg.includes("register")) {
-    return `🔐 **Accounts & Access:**\n\n` +
-      `• **Signup:** Create an account at \`/signup\` with username, email, phone number, and password.\n` +
-      `• **Login:** Access your account at \`/login\`.\n` +
-      `• All registered users get a Guest role by default to search, book, and review stays.`;
+    return `🔐 **Account Access:**\n1️⃣ Sign up at \`/signup\` or log in at \`/login\`\n2️⃣ Start searching, booking, & reviewing stays!`;
   }
 
-  if (msg.includes("search") || msg.includes("map") || msg.includes("category") || msg.includes("location") || msg.includes("filter")) {
-    return `🔍 **Exploring Properties:**\n\n` +
-      `• **Search:** Use the navigation search bar to search by title, city, or country.\n` +
-      `• **Categories:** Browse properties across 11 categories (Trending, Rooms, Castles, Pools, Mountains, Boats, etc.).\n` +
-      `• **Interactive Map:** Every listing page features an interactive Mapbox map showing its exact location.`;
+  if (msg.includes("search") || msg.includes("map") || msg.includes("category") || msg.includes("location") || msg.includes("filter") || msg.includes("find") || msg.includes("best place")) {
+    return `🔍 **Find Best Stays:**\n1️⃣ Filter by categories like **Trending** on \`/listings\`\n2️⃣ Check 1-5 star reviews & Mapbox map\n3️⃣ Toggle "Display total after taxes" for full price!`;
   }
 
-  return `👋 **Hello! I'm WanderBot, your Wanderlust AI Assistant.**\n\n` +
-    `I can help you with:\n` +
-    `• Booking stays & payment details (\`/my-bookings\`)\n` +
-    `• Leaving property reviews & testimonials (\`/testimonials\`)\n` +
-    `• Applying to become a verified host (\`/become-host\`)\n` +
-    `• Searching & exploring properties (\`/listings\`)\n` +
-    `• Toggling Dark Mode / Light Mode\n\n` +
-    `How can I assist you with Wanderlust today?`;
+  return `👋 **Hi! I'm WanderBot.**\nAsk me anything about bookings, hosting, or site features in 3 quick steps!`;
 }
 
 module.exports.handleChat = async (req, res) => {
@@ -167,7 +119,11 @@ module.exports.handleChat = async (req, res) => {
             systemInstruction: {
               parts: [{ text: systemPrompt }]
             },
-            contents: contents
+            contents: contents,
+            generationConfig: {
+              maxOutputTokens: 120,
+              temperature: 0.2
+            }
           })
         });
 

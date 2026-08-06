@@ -76,10 +76,27 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // UI Helpers
+  function formatMarkdown(text) {
+    if (!text) return "";
+    let html = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    // Bold **text**
+    html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    // Code `text`
+    html = html.replace(/`(.*?)`/g, "<code class='chat-code'>$1</code>");
+    // Newlines
+    html = html.replace(/\n/g, "<br>");
+
+    return html;
+  }
+
   function appendMessage(sender, text) {
     const msgDiv = document.createElement("div");
     msgDiv.classList.add("chat-msg", sender);
-    msgDiv.innerText = text; // using innerText preserves line breaks safely
+    msgDiv.innerHTML = formatMarkdown(text);
     chatBody.appendChild(msgDiv);
     chatBody.scrollTop = chatBody.scrollHeight;
   }

@@ -174,12 +174,27 @@
 }
 
 .chat-msg {
-  max-width: 85%;
+  max-width: 88%;
   padding: 0.75rem 1rem;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  line-height: 1.4;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
   word-wrap: break-word;
+}
+
+.chat-msg strong {
+  color: inherit;
+  font-weight: 700;
+}
+
+.chat-msg .chat-code {
+  background: rgba(254, 66, 77, 0.12);
+  color: #fe424d;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 /* Bot Message */
