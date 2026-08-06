@@ -414,7 +414,7 @@
 
   .testi-showcase-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.25rem;
   }
 
@@ -536,18 +536,20 @@
 
   <div class="testi-showcase-grid">
     <% testiList.forEach((t, idx) => { %>
-      <div class="testi-show-card">
-        <div class="testi-show-avatar testi-av-<%= (idx % 8) + 1 %>">
-          <%= t.author.username.charAt(0) %>
+      <% if (t.author) { %>
+        <div class="testi-show-card">
+          <div class="testi-show-avatar testi-av-<%= (idx % 8) + 1 %>">
+            <%= t.author.username.charAt(0) %>
+          </div>
+          <div class="testi-show-stars">
+            <% for (let i = 1; i <= 5; i++) { %>
+              <% if (i <= t.rating) { %>★<% } else { %>☆<% } %>
+            <% } %>
+          </div>
+          <p class="testi-show-quote">"<%= t.comment %>"</p>
+          <div class="testi-show-name">- <%= t.author.username %></div>
         </div>
-        <div class="testi-show-stars">
-          <% for (let i = 1; i <= 5; i++) { %>
-            <% if (i <= t.rating) { %>★<% } else { %>☆<% } %>
-          <% } %>
-        </div>
-        <p class="testi-show-quote">"<%= t.comment %>"</p>
-        <div class="testi-show-name">- <%= t.author.username %></div>
-      </div>
+      <% } %>
     <% }); %>
   </div>
 

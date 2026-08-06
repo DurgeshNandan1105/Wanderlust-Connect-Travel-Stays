@@ -84,7 +84,7 @@ module.exports.index = async (req, res) => {
 
     const allListings = await Listing.find(filter).populate("owner", "isVerifiedHost username");
     const banners = await PromoBanner.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
-    const testimonials = await Testimonial.find({}).populate("author", "username").sort({ createdAt: -1 }).limit(8);
+    const testimonials = await Testimonial.find({}).populate("author", "username").sort({ createdAt: -1 });
     res.render("listings/index.ejs", { allListings, search: search || "", category: category || "", banners, testimonials });
 };
 

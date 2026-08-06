@@ -433,35 +433,37 @@
         </h4>
         <div class="testi-grid">
           <% testimonials.forEach((t, idx) => { %>
-            <div class="testi-card">
-              <!-- Delete button -->
-              <% if (currUser && (t.author._id.equals(currUser._id) || isAdmin)) { %>
-                <form method="POST" action="/testimonials/<%= t._id %>?_method=DELETE"
-                      onsubmit="return confirm('Delete this testimonial?')" style="display:inline;">
-                  <button type="submit" class="testi-delete-btn">
-                    <i class="fa-solid fa-trash-can"></i> Delete
-                  </button>
-                </form>
-              <% } %>
-
-              <div class="testi-card-header">
-                <div class="testi-avatar avatar-<%= (idx % 8) + 1 %>">
-                  <%= t.author.username.charAt(0) %>
-                </div>
-                <div class="testi-user-info">
-                  <div class="testi-username">@<%= t.author.username %></div>
-                  <div class="testi-date"><%= t.createdAt.toLocaleDateString('en-IN', { year:'numeric', month:'short', day:'numeric' }) %></div>
-                </div>
-              </div>
-
-              <div class="testi-stars">
-                <% for (let i = 1; i <= 5; i++) { %>
-                  <% if (i <= t.rating) { %>★<% } else { %>☆<% } %>
+            <% if (t.author) { %>
+              <div class="testi-card">
+                <!-- Delete button -->
+                <% if (currUser && (t.author._id.equals(currUser._id) || isAdmin)) { %>
+                  <form method="POST" action="/testimonials/<%= t._id %>?_method=DELETE"
+                        onsubmit="return confirm('Delete this testimonial?')" style="display:inline;">
+                    <button type="submit" class="testi-delete-btn">
+                      <i class="fa-solid fa-trash-can"></i> Delete
+                    </button>
+                  </form>
                 <% } %>
-              </div>
 
-              <p class="testi-comment"><%= t.comment %></p>
-            </div>
+                <div class="testi-card-header">
+                  <div class="testi-avatar avatar-<%= (idx % 8) + 1 %>">
+                    <%= t.author.username.charAt(0) %>
+                  </div>
+                  <div class="testi-user-info">
+                    <div class="testi-username">@<%= t.author.username %></div>
+                    <div class="testi-date"><%= t.createdAt ? t.createdAt.toLocaleDateString('en-IN', { year:'numeric', month:'short', day:'numeric' }) : '' %></div>
+                  </div>
+                </div>
+
+                <div class="testi-stars">
+                  <% for (let i = 1; i <= 5; i++) { %>
+                    <% if (i <= t.rating) { %>★<% } else { %>☆<% } %>
+                  <% } %>
+                </div>
+
+                <p class="testi-comment"><%= t.comment %></p>
+              </div>
+            <% } %>
           <% }); %>
         </div>
       <% } %>
