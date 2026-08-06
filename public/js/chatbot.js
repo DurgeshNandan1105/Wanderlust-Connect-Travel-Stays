@@ -55,7 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
         // Show bot message
         appendMessage("bot", data.reply);
       } else {
-        appendMessage("bot", "Oops! Something went wrong on my end. Please try again later.");
+        const errMsg = (data && data.error) ? data.error : "Oops! Something went wrong on my end. Please try again later.";
+        appendMessage("bot", errMsg);
       }
     } catch (error) {
       removeElement(typingId);

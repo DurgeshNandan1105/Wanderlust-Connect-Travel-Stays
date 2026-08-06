@@ -60,6 +60,63 @@ TONE & OUTPUT RULES:
 - If a user asks a question completely unrelated to Wanderlust or travel, politely inform them that you are WanderBot and can only answer questions related to Wanderlust.
 - CRITICAL: Speak directly to the user. Do NOT output any internal monologue, reasoning, chain-of-thought, or headers like "Answer:".`;
 
+// Offline fallback knowledge engine for 100% permanent uptime even when API quotas/limits are reached
+function getOfflineFallbackReply(userMessage) {
+  const msg = (userMessage || "").toLowerCase();
+
+  if (msg.includes("review") || msg.includes("rating") || msg.includes("feedback") || msg.includes("testimonial")) {
+    return `⭐ **How to Leave a Review or Testimonial on Wanderlust:**\n\n` +
+      `1. **Property Review:** Go to any listing page (\`/listings/:id\`), scroll down to the **Reviews** section, select a rating from 1 to 5 stars, type your comment, and click Submit!\n` +
+      `2. **Website Testimonial:** To leave feedback for Wanderlust as a platform, visit the **Testimonials** page (\`/testimonials\`) and submit your review.`;
+  }
+
+  if (msg.includes("book") || msg.includes("pay") || msg.includes("price") || msg.includes("cancel") || msg.includes("tax") || msg.includes("gst")) {
+    return `💳 **Bookings & Payments on Wanderlust:**\n\n` +
+      `• **Booking:** Choose Check-In and Check-Out dates on the property page and click Book.\n` +
+      `• **Pricing Formula:** Total Price = (Nights × Price per Night) + 18% GST.\n` +
+      `• **Payment:** Pay securely online using Razorpay.\n` +
+      `• **My Bookings:** View active and past stays at \`/my-bookings\`.\n` +
+      `• **Cancellations:** Cancel bookings directly through your guest booking dashboard.`;
+  }
+
+  if (msg.includes("host") || msg.includes("become") || msg.includes("list property") || msg.includes("owner")) {
+    return `🏠 **Becoming a Host on Wanderlust:**\n\n` +
+      `1. Go to \`/become-host\` and submit the Host Application form.\n` +
+      `2. Upload required documents (Govt ID, Selfie with ID, Property ownership/lease proof, and photos).\n` +
+      `3. Track status at \`/become-host/status\`.\n` +
+      `4. Upon Admin approval, your role updates to Host and you can create properties at \`/listings/new\`!`;
+  }
+
+  if (msg.includes("dark") || msg.includes("light") || msg.includes("mode") || msg.includes("theme")) {
+    return `🌙 **Display Mode / Theme Customization:**\n\n` +
+      `Wanderlust has a built-in Dark Mode / Light Mode toggle switch!\n` +
+      `• On the Explore page (\`/listings\`), next to the "Display total after taxes" switch in the category bar, flip the **"Mode"** toggle to switch between Light & Dark mode.`;
+  }
+
+  if (msg.includes("login") || msg.includes("signup") || msg.includes("account") || msg.includes("register")) {
+    return `🔐 **Accounts & Access:**\n\n` +
+      `• **Signup:** Create an account at \`/signup\` with username, email, phone number, and password.\n` +
+      `• **Login:** Access your account at \`/login\`.\n` +
+      `• All registered users get a Guest role by default to search, book, and review stays.`;
+  }
+
+  if (msg.includes("search") || msg.includes("map") || msg.includes("category") || msg.includes("location") || msg.includes("filter")) {
+    return `🔍 **Exploring Properties:**\n\n` +
+      `• **Search:** Use the navigation search bar to search by title, city, or country.\n` +
+      `• **Categories:** Browse properties across 11 categories (Trending, Rooms, Castles, Pools, Mountains, Boats, etc.).\n` +
+      `• **Interactive Map:** Every listing page features an interactive Mapbox map showing its exact location.`;
+  }
+
+  return `👋 **Hello! I'm WanderBot, your Wanderlust AI Assistant.**\n\n` +
+    `I can help you with:\n` +
+    `• Booking stays & payment details (\`/my-bookings\`)\n` +
+    `• Leaving property reviews & testimonials (\`/testimonials\`)\n` +
+    `• Applying to become a verified host (\`/become-host\`)\n` +
+    `• Searching & exploring properties (\`/listings\`)\n` +
+    `• Toggling Dark Mode / Light Mode\n\n` +
+    `How can I assist you with Wanderlust today?`;
+}
+
 module.exports.handleChat = async (req, res) => {
   try {
     const { message, history } = req.body;
@@ -70,41 +127,33 @@ module.exports.handleChat = async (req, res) => {
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return res.status(500).json({ error: "API Key missing" });
+      // Fallback to offline knowledge base if API key is missing
+      return res.json({ reply: getOfflineFallbackReply(message) });
     }
 
-    // Format history for REST API
+    // Format history for Gemini REST API
     const contents = [];
-    
-    // 1. Inject System Prompt into the very first message to ensure it's respected
-    let firstUserText = "SYSTEM INSTRUCTION: " + systemPrompt + "\n\n";
-    
-    if (history && history.length > 0) {
-      firstUserText += "User: " + history[0].text;
-      contents.push({ role: "user", parts: [{ text: firstUserText }] });
-      
-      // If there's a response to the first message, add it
-      if (history[1]) {
-        contents.push({ role: "model", parts: [{ text: history[1].text }] });
+    if (Array.isArray(history)) {
+      for (const item of history) {
+        if (item && item.text) {
+          contents.push({
+            role: item.role === "user" ? "user" : "model",
+            parts: [{ text: item.text }]
+          });
+        }
       }
-      
-      // Add the rest of the history
-      for (let i = 2; i < history.length; i++) {
-        contents.push({
-          role: history[i].role === "user" ? "user" : "model",
-          parts: [{ text: history[i].text }]
-        });
-      }
-      
-      // Finally, add the current user message
-      contents.push({ role: "user", parts: [{ text: message }] });
-    } else {
-      // No history, just the prompt + message
-      contents.push({ role: "user", parts: [{ text: firstUserText + "User: " + message }] });
     }
+    contents.push({ role: "user", parts: [{ text: message }] });
 
-    // List of supported models for Gemini API (trying gemini-flash-latest first)
-    const candidateModels = ["gemini-flash-latest", "gemini-2.0-flash", "gemini-2.5-flash"];
+    // Multi-model candidate list for instant fallback
+    const candidateModels = [
+      "gemini-flash-latest",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+      "gemini-flash-lite-latest",
+      "gemini-2.0-flash-lite",
+      "gemini-2.0-flash"
+    ];
     let data = null;
     let lastError = null;
 
@@ -114,32 +163,38 @@ module.exports.handleChat = async (req, res) => {
         const response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: contents })
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: systemPrompt }]
+            },
+            contents: contents
+          })
         });
 
         const resData = await response.json();
-        if (response.ok && resData.candidates && resData.candidates[0] && resData.candidates[0].content) {
+        if (response.ok && resData.candidates && resData.candidates[0] && resData.candidates[0].content && resData.candidates[0].content.parts && resData.candidates[0].content.parts[0]) {
           data = resData;
-          break; // Successfully got a response!
+          break; // Success!
         } else {
           lastError = resData;
-          console.warn(`Model ${model} failed, trying next candidate...`, resData);
+          console.warn(`Model ${model} unavailable, trying next candidate...`, resData?.error?.message || resData);
         }
       } catch (err) {
         lastError = err;
       }
     }
 
-    if (data && data.candidates && data.candidates[0] && data.candidates[0].content) {
+    if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
       const text = data.candidates[0].content.parts[0].text;
       res.json({ reply: text });
     } else {
-      console.error("Gemini API REST Error across all models:", lastError);
-      res.status(500).json({ error: "API Error" });
+      console.warn("Gemini API limits reached on all models. Using WanderBot Knowledge Base fallback.", lastError);
+      // Permanent guarantee: Never crash or return 500 error. Always answer user.
+      res.json({ reply: getOfflineFallbackReply(message) });
     }
 
   } catch (error) {
     console.error("Chatbot Error:", error);
-    res.status(500).json({ error: "Failed to generate response. Please try again." });
+    res.json({ reply: getOfflineFallbackReply(req.body?.message) });
   }
 };
