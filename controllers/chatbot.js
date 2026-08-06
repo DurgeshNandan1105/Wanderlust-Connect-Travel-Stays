@@ -100,10 +100,10 @@ module.exports.handleChat = async (req, res) => {
     // Multi-model candidate list for instant fallback
     const candidateModels = [
       "gemini-flash-latest",
+      "gemini-2.5-flash",
       "gemini-3.6-flash",
       "gemini-3.5-flash",
       "gemini-flash-lite-latest",
-      "gemini-2.0-flash-lite",
       "gemini-2.0-flash"
     ];
     let data = null;
@@ -121,7 +121,7 @@ module.exports.handleChat = async (req, res) => {
             },
             contents: contents,
             generationConfig: {
-              maxOutputTokens: 120,
+              maxOutputTokens: 1000,
               temperature: 0.2
             }
           })
