@@ -426,6 +426,11 @@
     text-align: center;
     transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
   }
   .testi-show-card:hover {
     transform: translateY(-6px);
@@ -447,6 +452,7 @@
     border: 3px solid #fe424d;
     text-transform: uppercase;
     box-shadow: 0 4px 16px rgba(254, 66, 77, 0.15);
+    flex-shrink: 0;
   }
 
   .testi-av-1 { background: linear-gradient(135deg, #fe424d, #ff6b6b); }
@@ -467,22 +473,23 @@
 
   .testi-show-quote {
     color: var(--bs-body-color);
-    opacity: 0.75;
-    font-size: 0.85rem;
+    opacity: 0.85;
+    font-size: 0.88rem;
     font-style: italic;
     line-height: 1.6;
-    margin-bottom: 1rem;
-    min-height: 4rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
 
   .testi-show-name {
     color: #fe424d;
     font-weight: 700;
     font-size: 0.85rem;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    margin-top: auto;
   }
 
   .testi-section-cta {
