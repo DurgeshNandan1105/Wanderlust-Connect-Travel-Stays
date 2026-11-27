@@ -97,14 +97,11 @@ module.exports.handleChat = async (req, res) => {
     }
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    // Multi-model candidate list for instant fallback
+    
     const candidateModels = [
-      "gemini-flash-latest",
-      "gemini-2.5-flash",
-      "gemini-3.6-flash",
-      "gemini-3.5-flash",
-      "gemini-flash-lite-latest",
-      "gemini-2.0-flash"
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+
     ];
     let data = null;
     let lastError = null;
@@ -145,7 +142,6 @@ module.exports.handleChat = async (req, res) => {
       res.json({ reply: text });
     } else {
       console.warn("Gemini API limits reached on all models. Using WanderBot Knowledge Base fallback.", lastError);
-      // Permanent guarantee: Never crash or return 500 error. Always answer user.
       res.json({ reply: getOfflineFallbackReply(message) });
     }
 
