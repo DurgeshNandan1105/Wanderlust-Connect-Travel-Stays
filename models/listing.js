@@ -10,13 +10,13 @@ const listingSchema = new Schema({
   description: String,
   image: {
     url: String,
-    filename: String,   
+    filename: String,
   },
   images: [
     {
       url: String,
       filename: String,
-    }
+    },
   ],
   price: {
     type: Number,
@@ -28,7 +28,19 @@ const listingSchema = new Schema({
   country: String,
   category: {
     type: String,
-    enum: ["Trending", "Rooms", "Iconic cities", "Mountains", "Castles", "Amazing Pools", "Camping", "Farms", "Arctic", "Domes", "Boats"],
+    enum: [
+      "Trending",
+      "Rooms",
+      "Iconic cities",
+      "Mountains",
+      "Castles",
+      "Amazing Pools",
+      "Camping",
+      "Farms",
+      "Arctic",
+      "Domes",
+      "Boats",
+    ],
     default: "Trending",
   },
   approvalStatus: {
@@ -39,36 +51,34 @@ const listingSchema = new Schema({
   approvalNote: { type: String, default: "" },
   isAutoApproved: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
-  reviews : [
+  reviews: [
     {
       type: Schema.Types.ObjectId,
-      ref: "Review"
+      ref: "Review",
     },
   ],
   owner: {
     type: Schema.Types.ObjectId,
-    ref:"User",
+    ref: "User",
   },
   geometry: {
-     type: {
-      type: String, // Don't do `{ location: { type: String } }`
-      enum: ['Point'], // 'location.type' must be 'Point'
-      required: true
+    type: {
+      type: String,
+      enum: ["Point"],
+      required: true,
     },
     coordinates: {
       type: [Number],
-      required: true
-    }
-  }
+      required: true,
+    },
+  },
 });
 
 listingSchema.post("findOneAndDelete", async (listing) => {
-  if(listing) {
-await Review.deleteMany({_id: {$in: listing.reviews}});
+  if (listing) {
+    await Review.deleteMany({ _id: { $in: listing.reviews } });
   }
-  });
-   
-
+});
 
 const Listing = mongoose.model("Listing", listingSchema);
 module.exports = Listing;

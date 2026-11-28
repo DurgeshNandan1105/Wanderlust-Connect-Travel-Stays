@@ -3,14 +3,12 @@ const Listing = require("../models/listing");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 
-// Initialize Razorpay instance
 const getRazorpayInstance = () => {
-  const key_id = process.env.RAZORPAY_KEY_ID || "rzp_test_SampleKey123";
-  const key_secret = process.env.RAZORPAY_KEY_SECRET || "SampleSecretKey123456789";
+  const key_id = process.env.RAZORPAY_KEY_ID;
+  const key_secret = process.env.RAZORPAY_KEY_SECRET;
   return new Razorpay({ key_id, key_secret });
 };
 
-// GET /listings/:id/booked-dates
 module.exports.getBookedDates = async (req, res) => {
   const { id } = req.params;
 
@@ -28,8 +26,6 @@ module.exports.getBookedDates = async (req, res) => {
   res.json(ranges);
 };
 
-
-// POST /listings/:id/bookings
 module.exports.createBooking = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -41,7 +37,7 @@ module.exports.createBooking = async (req, res, next) => {
       "checkOut:",
       checkOut,
       "listingId:",
-      id
+      id,
     );
 
     if (!checkIn || !checkOut) {
@@ -56,13 +52,10 @@ module.exports.createBooking = async (req, res, next) => {
       "[BOOKING] parsed checkIn:",
       checkInDate,
       "checkOut:",
-      checkOutDate
+      checkOutDate,
     );
 
-    if (
-      isNaN(checkInDate.getTime()) ||
-      isNaN(checkOutDate.getTime())
-    ) {
+    if (isNaN(checkInDate.getTime()) || isNaN(checkOutDate.getTime())) {
       req.flash("error", "Invalid dates selected. Please try again.");
       return res.redirect(`/listings/${id}`);
     }
@@ -72,7 +65,6 @@ module.exports.createBooking = async (req, res, next) => {
       return res.redirect(`/listings/${id}`);
     }
 
-    // Check-in cannot be in the past
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -81,7 +73,6 @@ module.exports.createBooking = async (req, res, next) => {
       return res.redirect(`/listings/${id}`);
     }
 
-    // Check for overlapping confirmed bookings
     const overlap = await Booking.findOne({
       listing: id,
       status: "confirmed",
@@ -92,13 +83,12 @@ module.exports.createBooking = async (req, res, next) => {
     if (overlap) {
       req.flash(
         "error",
-        "Sorry! Those dates are already booked. Please choose different dates."
+        "Sorry! Those dates are already booked. Please choose different dates.",
       );
 
       return res.redirect(`/listings/${id}`);
     }
 
-    // Get listing
     const listing = await Listing.findById(id);
 
     if (!listing) {
@@ -106,12 +96,9 @@ module.exports.createBooking = async (req, res, next) => {
       return res.redirect("/listings");
     }
 
-    // Calculate nights and total price (including 18% GST)
     const msPerDay = 24 * 60 * 60 * 1000;
 
-    const nights = Math.round(
-      (checkOutDate - checkInDate) / msPerDay
-    );
+    const nights = Math.round((checkOutDate - checkInDate) / msPerDay);
 
     const basePrice = nights * (listing.price || 0);
     const gstAmount = Math.round(basePrice * 0.18);
@@ -125,10 +112,9 @@ module.exports.createBooking = async (req, res, next) => {
       "GST:",
       gstAmount,
       "totalPrice:",
-      totalPrice
+      totalPrice,
     );
 
-    // Create booking
     const booking = new Booking({
       listing: id,
       guest: req.user._id,
@@ -142,15 +128,13 @@ module.exports.createBooking = async (req, res, next) => {
 
     console.log("[BOOKING] saved:", booking._id);
 
-    // Flash notification for guest
     req.flash(
       "success",
       `🎉 Booking confirmed! ${nights} night${
         nights > 1 ? "s" : ""
-      } — Total: ₹${totalPrice.toLocaleString("en-IN")} (incl. 18% GST).`
+      } — Total: ₹${totalPrice.toLocaleString("en-IN")} (incl. 18% GST).`,
     );
 
-    // Notify owner on their next page load
     try {
       req.session.ownerNotification = {
         listingId: id,
@@ -164,7 +148,7 @@ module.exports.createBooking = async (req, res, next) => {
     } catch (sessionErr) {
       console.warn(
         "[BOOKING] Could not set owner notification:",
-        sessionErr.message
+        sessionErr.message,
       );
     }
 
@@ -175,8 +159,6 @@ module.exports.createBooking = async (req, res, next) => {
   }
 };
 
-
-// DELETE /listings/:id/bookings/:bookingId
 module.exports.cancelBooking = async (req, res) => {
   const { id, bookingId } = req.params;
 
@@ -187,52 +169,34 @@ module.exports.cancelBooking = async (req, res) => {
     return res.redirect(`/listings/${id}`);
   }
 
-  // Find listing
   const listing = await Listing.findById(id);
 
-  // Check whether user is guest
   const isGuest = booking.guest.equals(req.user._id);
 
-  // Check whether user is listing owner
-  const isOwner =
-    listing && listing.owner.equals(req.user._id);
+  const isOwner = listing && listing.owner.equals(req.user._id);
 
   if (!isGuest && !isOwner) {
-    req.flash(
-      "error",
-      "You are not authorized to cancel this booking."
-    );
+    req.flash("error", "You are not authorized to cancel this booking.");
 
     return res.redirect(`/listings/${id}`);
   }
 
-  // Change status to cancelled
   booking.status = "cancelled";
 
   await booking.save();
 
   req.flash("success", "Booking cancelled successfully.");
 
-  res.redirect(
-    req.get("referer") || `/listings/${id}`
-  );
+  res.redirect(req.get("referer") || `/listings/${id}`);
 };
 
-
-// GET /bookings
-// Owner dashboard — all bookings for listings I own
 module.exports.ownerDashboard = async (req, res) => {
-
-  // Find all listings owned by current user
   const myListings = await Listing.find({
     owner: req.user._id,
   }).select("_id title image");
 
-  const listingIds = myListings.map(
-    (listing) => listing._id
-  );
+  const listingIds = myListings.map((listing) => listing._id);
 
-  // Find all bookings for those listings
   const bookings = await Booking.find({
     listing: { $in: listingIds },
   })
@@ -240,19 +204,16 @@ module.exports.ownerDashboard = async (req, res) => {
     .populate("guest", "username email")
     .sort({ checkIn: 1 });
 
-  // Split bookings into upcoming and past/cancelled
   const now = new Date();
 
   const upcoming = bookings.filter(
     (booking) =>
-      booking.status === "confirmed" &&
-      new Date(booking.checkOut) >= now
+      booking.status === "confirmed" && new Date(booking.checkOut) >= now,
   );
 
   const past = bookings.filter(
     (booking) =>
-      booking.status === "cancelled" ||
-      new Date(booking.checkOut) < now
+      booking.status === "cancelled" || new Date(booking.checkOut) < now,
   );
 
   res.render("bookings/dashboard.ejs", {
@@ -261,11 +222,7 @@ module.exports.ownerDashboard = async (req, res) => {
   });
 };
 
-
-// GET /my-bookings
-// Guest dashboard — bookings made by current user
 module.exports.myBookings = async (req, res) => {
-
   const bookings = await Booking.find({
     guest: req.user._id,
   })
@@ -276,14 +233,12 @@ module.exports.myBookings = async (req, res) => {
 
   const upcoming = bookings.filter(
     (booking) =>
-      booking.status === "confirmed" &&
-      new Date(booking.checkOut) >= now
+      booking.status === "confirmed" && new Date(booking.checkOut) >= now,
   );
 
   const past = bookings.filter(
     (booking) =>
-      booking.status === "cancelled" ||
-      new Date(booking.checkOut) < now
+      booking.status === "cancelled" || new Date(booking.checkOut) < now,
   );
 
   res.render("bookings/myBookings.ejs", {
@@ -292,31 +247,46 @@ module.exports.myBookings = async (req, res) => {
   });
 };
 
-
-// POST /listings/:id/payment/create-order
 module.exports.createPaymentOrder = async (req, res) => {
   const { id } = req.params;
   const { checkIn, checkOut } = req.body;
 
   if (!checkIn || !checkOut) {
-    return res.status(400).json({ success: false, message: "Please select check-in and check-out dates." });
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "Please select check-in and check-out dates.",
+      });
   }
 
   const checkInDate = new Date(checkIn);
   const checkOutDate = new Date(checkOut);
 
   if (isNaN(checkInDate.getTime()) || isNaN(checkOutDate.getTime())) {
-    return res.status(400).json({ success: false, message: "Invalid dates selected." });
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid dates selected." });
   }
 
   if (checkInDate >= checkOutDate) {
-    return res.status(400).json({ success: false, message: "Check-out date must be after check-in date." });
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "Check-out date must be after check-in date.",
+      });
   }
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   if (checkInDate < today) {
-    return res.status(400).json({ success: false, message: "Check-in date cannot be in the past." });
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "Check-in date cannot be in the past.",
+      });
   }
 
   // Check for overlapping confirmed bookings
@@ -330,13 +300,16 @@ module.exports.createPaymentOrder = async (req, res) => {
   if (overlap) {
     return res.status(400).json({
       success: false,
-      message: "Sorry! Those dates are already booked. Please choose different dates.",
+      message:
+        "Sorry! Those dates are already booked. Please choose different dates.",
     });
   }
 
   const listing = await Listing.findById(id);
   if (!listing) {
-    return res.status(404).json({ success: false, message: "Listing not found." });
+    return res
+      .status(404)
+      .json({ success: false, message: "Listing not found." });
   }
 
   const msPerDay = 24 * 60 * 60 * 1000;
@@ -345,7 +318,6 @@ module.exports.createPaymentOrder = async (req, res) => {
   const gstAmount = Math.round(basePrice * 0.18);
   const totalPrice = basePrice + gstAmount;
 
-  // Razorpay amount in paise (1 INR = 100 Paise)
   const amountInPaise = totalPrice * 100;
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
@@ -353,7 +325,8 @@ module.exports.createPaymentOrder = async (req, res) => {
   if (!keyId || !keySecret || keyId === "rzp_test_SampleKey123") {
     return res.status(400).json({
       success: false,
-      message: "Razorpay API credentials missing or invalid in .env! Please set your actual RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your .env file.",
+      message:
+        "Razorpay API credentials missing or invalid in .env! Please set your actual RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your .env file.",
     });
   }
 
@@ -390,13 +363,13 @@ module.exports.createPaymentOrder = async (req, res) => {
     console.error("[RAZORPAY ORDER ERROR]", err);
     return res.status(500).json({
       success: false,
-      message: "Razorpay Order Creation Failed: " + (err.error ? err.error.description : err.message),
+      message:
+        "Razorpay Order Creation Failed: " +
+        (err.error ? err.error.description : err.message),
     });
   }
 };
 
-
-// POST /listings/:id/payment/verify
 module.exports.verifyPayment = async (req, res) => {
   const { id } = req.params;
   const {
@@ -407,17 +380,32 @@ module.exports.verifyPayment = async (req, res) => {
     razorpay_signature,
   } = req.body;
 
-  if (!checkIn || !checkOut || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-    return res.status(400).json({ success: false, message: "Missing payment verification parameters." });
+  if (
+    !checkIn ||
+    !checkOut ||
+    !razorpay_order_id ||
+    !razorpay_payment_id ||
+    !razorpay_signature
+  ) {
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "Missing payment verification parameters.",
+      });
   }
 
   const checkInDate = new Date(checkIn);
   const checkOutDate = new Date(checkOut);
 
-  // Verify HMAC-SHA256 signature from Razorpay
   const secret = process.env.RAZORPAY_KEY_SECRET;
   if (!secret) {
-    return res.status(500).json({ success: false, message: "Razorpay secret key not configured on server." });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message: "Razorpay secret key not configured on server.",
+      });
   }
 
   const generated_signature = crypto
@@ -426,13 +414,23 @@ module.exports.verifyPayment = async (req, res) => {
     .digest("hex");
 
   if (generated_signature !== razorpay_signature) {
-    console.error("[RAZORPAY SIGNATURE MISMATCH]", { generated_signature, razorpay_signature });
-    return res.status(400).json({ success: false, message: "Payment verification failed. Invalid Razorpay signature." });
+    console.error("[RAZORPAY SIGNATURE MISMATCH]", {
+      generated_signature,
+      razorpay_signature,
+    });
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "Payment verification failed. Invalid Razorpay signature.",
+      });
   }
 
   const listing = await Listing.findById(id);
   if (!listing) {
-    return res.status(404).json({ success: false, message: "Listing not found." });
+    return res
+      .status(404)
+      .json({ success: false, message: "Listing not found." });
   }
 
   const msPerDay = 24 * 60 * 60 * 1000;
@@ -441,7 +439,6 @@ module.exports.verifyPayment = async (req, res) => {
   const gstAmount = Math.round(basePrice * 0.18);
   const totalPrice = basePrice + gstAmount;
 
-  // Create & Save Booking
   const booking = new Booking({
     listing: id,
     guest: req.user._id,
@@ -456,9 +453,12 @@ module.exports.verifyPayment = async (req, res) => {
   });
 
   await booking.save();
-  console.log("[BOOKING SAVED WITH REAL RAZORPAY PAYMENT]", booking._id, razorpay_payment_id);
+  console.log(
+    "[BOOKING SAVED WITH REAL RAZORPAY PAYMENT]",
+    booking._id,
+    razorpay_payment_id,
+  );
 
-  // Notify owner
   try {
     req.session.ownerNotification = {
       listingId: id,
@@ -470,12 +470,15 @@ module.exports.verifyPayment = async (req, res) => {
       totalPrice,
     };
   } catch (sessionErr) {
-    console.warn("[BOOKING] Could not set owner notification:", sessionErr.message);
+    console.warn(
+      "[BOOKING] Could not set owner notification:",
+      sessionErr.message,
+    );
   }
 
   req.flash(
     "success",
-    `🎉 Payment Successful & Booking Confirmed! ${nights} night${nights > 1 ? "s" : ""} — Total: ₹${totalPrice.toLocaleString("en-IN")} (incl. 18% GST). Payment ID: ${razorpay_payment_id}`
+    `🎉 Payment Successful & Booking Confirmed! ${nights} night${nights > 1 ? "s" : ""} — Total: ₹${totalPrice.toLocaleString("en-IN")} (incl. 18% GST). Payment ID: ${razorpay_payment_id}`,
   );
 
   return res.json({

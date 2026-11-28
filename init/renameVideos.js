@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const dir = path.join(__dirname, "../public/videos");
-const files = fs.readdirSync(dir).filter(f => f.endsWith(".mp4"));
+const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mp4"));
 
 console.log("Found files:", files);
 

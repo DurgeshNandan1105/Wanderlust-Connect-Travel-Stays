@@ -12,26 +12,31 @@ async function main() {
   const banners = [
     {
       title: "Find Your Next Great Adventure",
-      subtitle: "Book unique beachfront villas, mountain cabins, and luxury stays",
+      subtitle:
+        "Book unique beachfront villas, mountain cabins, and luxury stays",
       mediaType: "video",
       videoUrl: "/videos/banner-video-1.mp4",
-      image: { url: "https://images.unsplash.com/photo-1488646953014-85cb44e25828" },
+      image: {
+        url: "https://images.unsplash.com/photo-1488646953014-85cb44e25828",
+      },
       link: "/listings",
       discountBadge: "EXPLORE",
       isActive: true,
-      order: 1
+      order: 1,
     },
     {
       title: "Discover Extraordinary Stays & Escapes",
       subtitle: "Unforgettable travel experiences crafted for your next trip",
       mediaType: "video",
       videoUrl: "/videos/banner-video-2.mp4",
-      image: { url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e" },
+      image: {
+        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+      },
       link: "/listings",
       discountBadge: "FEATURED",
       isActive: true,
-      order: 2
-    }
+      order: 2,
+    },
   ];
 
   await PromoBanner.insertMany(banners);
@@ -39,7 +44,7 @@ async function main() {
   process.exit(0);
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

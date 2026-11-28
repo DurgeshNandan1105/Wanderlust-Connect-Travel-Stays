@@ -1,28 +1,27 @@
 const Testimonial = require("../models/testimonial");
 
-// GET /testimonials
 module.exports.index = async (req, res) => {
   const testimonials = await Testimonial.find({})
     .populate("author", "username")
     .sort({ createdAt: -1 });
 
-  // Check if current user already has a testimonial
   let hasReviewed = false;
   if (req.user) {
     hasReviewed = testimonials.some(
-      (t) => t.author && t.author._id.equals(req.user._id)
+      (t) => t.author && t.author._id.equals(req.user._id),
     );
   }
 
   res.render("testimonials/index.ejs", { testimonials, hasReviewed });
 };
 
-// POST /testimonials
 module.exports.create = async (req, res) => {
-  // Check if user already submitted a testimonial
   const existing = await Testimonial.findOne({ author: req.user._id });
   if (existing) {
-    req.flash("error", "You have already submitted a testimonial. Delete your existing one to submit a new one.");
+    req.flash(
+      "error",
+      "You have already submitted a testimonial. Delete your existing one to submit a new one.",
+    );
     return res.redirect("/testimonials");
   }
 
@@ -44,7 +43,6 @@ module.exports.create = async (req, res) => {
   res.redirect("/testimonials");
 };
 
-// DELETE /testimonials/:id
 module.exports.destroy = async (req, res) => {
   const { id } = req.params;
   const testimonial = await Testimonial.findById(id);
@@ -54,7 +52,6 @@ module.exports.destroy = async (req, res) => {
     return res.redirect("/testimonials");
   }
 
-  // Only author or admin can delete
   const isAuthor = testimonial.author.equals(req.user._id);
   const isAdmin = req.user.role === "admin";
 

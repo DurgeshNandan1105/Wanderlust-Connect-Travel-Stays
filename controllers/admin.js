@@ -4,16 +4,21 @@ const Booking = require("../models/booking");
 const Review = require("../models/review");
 const HostApplication = require("../models/hostApplication");
 
-// GET /admin/dashboard
 module.exports.dashboard = async (req, res) => {
   const totalUsers = await User.countDocuments();
   const totalHosts = await User.countDocuments({ role: "host" });
   const totalGuests = await User.countDocuments({ role: "guest" });
   const bannedUsers = await User.countDocuments({ isBanned: true });
 
-  const pendingApplications = await HostApplication.countDocuments({ status: "pending" });
-  const pendingListings = await Listing.countDocuments({ approvalStatus: "pending" });
-  const totalListings = await Listing.countDocuments({ approvalStatus: "approved" });
+  const pendingApplications = await HostApplication.countDocuments({
+    status: "pending",
+  });
+  const pendingListings = await Listing.countDocuments({
+    approvalStatus: "pending",
+  });
+  const totalListings = await Listing.countDocuments({
+    approvalStatus: "approved",
+  });
 
   const totalBookings = await Booking.countDocuments({ status: "confirmed" });
   const revenueAgg = await Booking.aggregate([
@@ -47,7 +52,6 @@ module.exports.dashboard = async (req, res) => {
   });
 };
 
-// GET /admin/host-applications
 module.exports.hostApplications = async (req, res) => {
   const { status } = req.query;
   let filter = {};
@@ -64,10 +68,12 @@ module.exports.hostApplications = async (req, res) => {
   });
 };
 
-// GET /admin/host-applications/:id
 module.exports.hostApplicationDetail = async (req, res) => {
   const application = await HostApplication.findById(req.params.id)
-    .populate("applicant", "username email phone createdAt role hostApplication isVerifiedHost")
+    .populate(
+      "applicant",
+      "username email phone createdAt role hostApplication isVerifiedHost",
+    )
     .populate("reviewedBy", "username");
 
   if (!application) {
@@ -78,7 +84,6 @@ module.exports.hostApplicationDetail = async (req, res) => {
   res.render("admin/hostApplicationDetail.ejs", { application });
 };
 
-// POST /admin/host-applications/:id/approve
 module.exports.approveApplication = async (req, res) => {
   const application = await HostApplication.findById(req.params.id);
   if (!application) {
@@ -92,7 +97,6 @@ module.exports.approveApplication = async (req, res) => {
   application.adminNotes = req.body.adminNotes || "";
   await application.save();
 
-  // Update the user
   const user = await User.findById(application.applicant);
   if (user) {
     user.role = "host";
@@ -104,11 +108,13 @@ module.exports.approveApplication = async (req, res) => {
     await user.save();
   }
 
-  req.flash("success", `✅ Host application approved! ${user ? user.username : "User"} is now a verified host.`);
+  req.flash(
+    "success",
+    `✅ Host application approved! ${user ? user.username : "User"} is now a verified host.`,
+  );
   res.redirect("/admin/host-applications");
 };
 
-// POST /admin/host-applications/:id/reject
 module.exports.rejectApplication = async (req, res) => {
   const application = await HostApplication.findById(req.params.id);
   if (!application) {
@@ -119,11 +125,11 @@ module.exports.rejectApplication = async (req, res) => {
   application.status = "rejected";
   application.reviewedBy = req.user._id;
   application.reviewedAt = new Date();
-  application.rejectionReason = req.body.rejectionReason || "Application did not meet requirements.";
+  application.rejectionReason =
+    req.body.rejectionReason || "Application did not meet requirements.";
   application.adminNotes = req.body.adminNotes || "";
   await application.save();
 
-  // Update user
   const user = await User.findById(application.applicant);
   if (user) {
     user.hostApplication.status = "rejected";
@@ -137,7 +143,6 @@ module.exports.rejectApplication = async (req, res) => {
   res.redirect("/admin/host-applications");
 };
 
-// GET /admin/listings
 module.exports.manageListings = async (req, res) => {
   const { status } = req.query;
   let filter = {};
@@ -154,7 +159,6 @@ module.exports.manageListings = async (req, res) => {
   });
 };
 
-// POST /admin/listings/:id/approve
 module.exports.approveListing = async (req, res) => {
   const listing = await Listing.findById(req.params.id);
   if (!listing) {
@@ -166,7 +170,6 @@ module.exports.approveListing = async (req, res) => {
   listing.approvalNote = req.body.approvalNote || "";
   await listing.save();
 
-  // Increment host's approved listings count
   const owner = await User.findById(listing.owner);
   if (owner) {
     owner.approvedListingsCount = (owner.approvedListingsCount || 0) + 1;
@@ -177,7 +180,6 @@ module.exports.approveListing = async (req, res) => {
   res.redirect("/admin/listings");
 };
 
-// POST /admin/listings/:id/reject
 module.exports.rejectListing = async (req, res) => {
   const listing = await Listing.findById(req.params.id);
   if (!listing) {
@@ -186,14 +188,14 @@ module.exports.rejectListing = async (req, res) => {
   }
 
   listing.approvalStatus = "rejected";
-  listing.approvalNote = req.body.approvalNote || "Listing did not meet our standards.";
+  listing.approvalNote =
+    req.body.approvalNote || "Listing did not meet our standards.";
   await listing.save();
 
   req.flash("success", `❌ Listing "${listing.title}" rejected.`);
   res.redirect("/admin/listings");
 };
 
-// GET /admin/users
 module.exports.manageUsers = async (req, res) => {
   const { role, search } = req.query;
   let filter = {};
@@ -215,7 +217,6 @@ module.exports.manageUsers = async (req, res) => {
   });
 };
 
-// POST /admin/users/:id/ban
 module.exports.banUser = async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) {
@@ -227,14 +228,20 @@ module.exports.banUser = async (req, res) => {
     return res.redirect("/admin/users");
   }
   user.isBanned = !user.isBanned;
-  user.banReason = user.isBanned ? (req.body.banReason || "Violated platform policies.") : "";
+  user.banReason = user.isBanned
+    ? req.body.banReason || "Violated platform policies."
+    : "";
   await user.save();
 
-  req.flash("success", user.isBanned ? `🚫 User "${user.username}" banned.` : `✅ User "${user.username}" unbanned.`);
+  req.flash(
+    "success",
+    user.isBanned
+      ? `🚫 User "${user.username}" banned.`
+      : `✅ User "${user.username}" unbanned.`,
+  );
   res.redirect("/admin/users");
 };
 
-// POST /admin/users/:id/change-role
 module.exports.changeRole = async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) {
@@ -262,7 +269,6 @@ module.exports.changeRole = async (req, res) => {
   res.redirect("/admin/users");
 };
 
-// DELETE /admin/users/:id
 module.exports.deleteUser = async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) {
@@ -274,27 +280,22 @@ module.exports.deleteUser = async (req, res) => {
     return res.redirect("/admin/users");
   }
 
-  // Delete user's listings and their reviews
   const userListings = await Listing.find({ owner: user._id });
   for (const listing of userListings) {
     await Review.deleteMany({ _id: { $in: listing.reviews } });
   }
   await Listing.deleteMany({ owner: user._id });
 
-  // Delete user's reviews on other listings
   const userReviews = await Review.find({ author: user._id });
   for (const review of userReviews) {
     await Listing.updateMany({}, { $pull: { reviews: review._id } });
   }
   await Review.deleteMany({ author: user._id });
 
-  // Delete bookings
   await Booking.deleteMany({ guest: user._id });
 
-  // Delete host applications
   await HostApplication.deleteMany({ applicant: user._id });
 
-  // Delete user
   await User.findByIdAndDelete(user._id);
 
   req.flash("success", `User "${user.username}" and all related data deleted.`);

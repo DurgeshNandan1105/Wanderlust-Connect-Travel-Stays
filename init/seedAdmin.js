@@ -1,4 +1,3 @@
-
 if (process.env.NODE_ENV !== "production") {
   require("dotenv").config({
     path: require("path").resolve(__dirname, "../.env"),
@@ -34,10 +33,8 @@ async function seedAdmin() {
     if (admin) {
       console.log(`⚠️ Admin "${ADMIN_USERNAME}" already exists.`);
 
-      // Update password
       await admin.setPassword(ADMIN_PASSWORD);
 
-      // Update other details
       admin.email = ADMIN_EMAIL;
       admin.role = "admin";
       admin.isEmailVerified = true;
@@ -56,7 +53,6 @@ async function seedAdmin() {
       process.exit(0);
     }
 
-    // Create new admin
     admin = new User({
       username: ADMIN_USERNAME,
       email: ADMIN_EMAIL,
@@ -78,7 +74,6 @@ async function seedAdmin() {
 
     await mongoose.disconnect();
     process.exit(0);
-
   } catch (err) {
     console.error("❌ Error:", err);
 

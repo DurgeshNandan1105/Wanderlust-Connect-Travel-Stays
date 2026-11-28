@@ -21,7 +21,6 @@ const userSchema = new Schema({
   isBanned: { type: Boolean, default: false },
   banReason: { type: String, default: "" },
 
-  // Host application tracking (embedded for quick access)
   hostApplication: {
     status: {
       type: String,
@@ -34,7 +33,6 @@ const userSchema = new Schema({
     rejectionReason: { type: String, default: "" },
   },
 
-  // Host profile (populated after approval)
   isVerifiedHost: { type: Boolean, default: false },
   hostSince: Date,
   approvedListingsCount: { type: Number, default: 0 },

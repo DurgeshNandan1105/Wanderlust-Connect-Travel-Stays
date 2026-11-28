@@ -8,7 +8,7 @@
         </div>
     </div>
 
-    <!-- Search & Filters -->
+    
     <div class="card shadow-sm border-0 rounded-4 mb-4 bg-body-tertiary">
         <div class="card-body p-3">
             <form action="/admin/users" method="GET" class="row g-3 align-items-center">
@@ -43,7 +43,7 @@
         </div>
     </div>
 
-    <!-- Users Table -->
+    
     <div class="card shadow-sm border-0 rounded-4 bg-body-tertiary">
         <div class="card-body p-0">
             <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
@@ -129,14 +129,14 @@
                                                     <% if(user.role !== 'admin') { %>
                                                         <li><h6 class="dropdown-header">Manage User</h6></li>
                                                         
-                                                        <!-- Role Change -->
+                                                        
                                                         <li>
                                                             <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#roleModal<%= user._id %>">
                                                                 <i class="fa-solid fa-user-gear me-2 text-primary w-20px text-center"></i> Change Role
                                                             </a>
                                                         </li>
                                                         
-                                                        <!-- Ban/Unban -->
+                                                        
                                                         <li>
                                                             <% if(user.isBanned) { %>
                                                                 <form action="/admin/users/<%= user._id %>/ban" method="POST" class="m-0">
@@ -154,7 +154,7 @@
                                                         
                                                         <li><hr class="dropdown-divider"></li>
                                                         
-                                                        <!-- Delete -->
+                                                        
                                                         <li>
                                                             <form action="/admin/users/<%= user._id %>?_method=DELETE" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to permanently delete this user? This action cannot be undone.');">
                                                                 <button type="submit" class="dropdown-item py-2 text-danger">
@@ -198,7 +198,7 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Ban Modal -->
+                                                
                                                 <% if(!user.isBanned) { %>
                                                     <div class="modal fade text-start" id="banModal<%= user._id %>" tabindex="-1" aria-hidden="true">
                                                         <div class="modal-dialog modal-dialog-centered">

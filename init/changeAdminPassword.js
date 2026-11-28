@@ -1,9 +1,7 @@
-// Change admin password
-// Usage: node init/changeAdminPassword.js <new-password>
-// Example: node init/changeAdminPassword.js MyNewPass@456
-
 if (process.env.NODE_ENV != "production") {
-  require("dotenv").config({ path: require("path").resolve(__dirname, "../.env") });
+  require("dotenv").config({
+    path: require("path").resolve(__dirname, "../.env"),
+  });
 }
 
 const mongoose = require("mongoose");
@@ -13,7 +11,9 @@ const newPassword = process.argv[2];
 const adminUsername = process.argv[3] || process.env.ADMIN_USERNAME || "admin";
 
 if (!newPassword) {
-  console.error("❌ Usage: node init/changeAdminPassword.js <new-password> [admin-username]");
+  console.error(
+    "❌ Usage: node init/changeAdminPassword.js <new-password> [admin-username]",
+  );
   console.error("   Example: node init/changeAdminPassword.js MyNewPass@456");
   process.exit(1);
 }
@@ -36,7 +36,7 @@ async function changePassword() {
   await mongoose.disconnect();
 }
 
-changePassword().catch(err => {
+changePassword().catch((err) => {
   console.error("Error:", err.message);
   process.exit(1);
 });

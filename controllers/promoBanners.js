@@ -1,6 +1,5 @@
 const PromoBanner = require("../models/promoBanner");
 
-// List all banners (admin page)
 module.exports.manageBanners = async (req, res) => {
   const banners = await PromoBanner.find({})
     .sort({ order: 1, createdAt: -1 })
@@ -8,12 +7,10 @@ module.exports.manageBanners = async (req, res) => {
   res.render("promoBanners/manage.ejs", { banners });
 };
 
-// Render new banner form
 module.exports.renderNewForm = (req, res) => {
   res.render("promoBanners/new.ejs");
 };
 
-// Create a new banner
 module.exports.createBanner = async (req, res) => {
   const file = req.file;
   const bannerData = req.body.banner || {};
@@ -38,7 +35,10 @@ module.exports.createBanner = async (req, res) => {
       newBanner.image = { url: file.path, filename: file.filename };
     }
   } else if (!isVideo && !newBanner.image?.url) {
-    newBanner.image = { url: "https://images.unsplash.com/photo-1488646953014-85cb44e25828", filename: "default" };
+    newBanner.image = {
+      url: "https://images.unsplash.com/photo-1488646953014-85cb44e25828",
+      filename: "default",
+    };
   }
 
   newBanner.createdBy = req.user._id;
@@ -48,7 +48,6 @@ module.exports.createBanner = async (req, res) => {
   res.redirect("/promo-banners");
 };
 
-// Toggle banner active/inactive
 module.exports.toggleBanner = async (req, res) => {
   const { id } = req.params;
   const banner = await PromoBanner.findById(id);
@@ -60,12 +59,11 @@ module.exports.toggleBanner = async (req, res) => {
   await banner.save();
   req.flash(
     "success",
-    `Banner ${banner.isActive ? "activated" : "deactivated"}!`
+    `Banner ${banner.isActive ? "activated" : "deactivated"}!`,
   );
   res.redirect("/promo-banners");
 };
 
-// Delete a banner
 module.exports.deleteBanner = async (req, res) => {
   const { id } = req.params;
   await PromoBanner.findByIdAndDelete(id);

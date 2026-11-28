@@ -13,7 +13,6 @@ const hostApplicationSchema = new Schema({
     default: "pending",
   },
 
-  // Verification documents (stored on Cloudinary)
   governmentId: {
     url: { type: String, required: true },
     filename: String,
@@ -38,7 +37,6 @@ const hostApplicationSchema = new Schema({
     },
   ],
 
-  // Admin review
   adminNotes: { type: String, default: "" },
   reviewedBy: { type: Schema.Types.ObjectId, ref: "User" },
   rejectionReason: { type: String, default: "" },

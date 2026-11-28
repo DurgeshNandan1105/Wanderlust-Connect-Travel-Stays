@@ -49,7 +49,7 @@
   font-weight: 600;
 }
 
-/* Navbar responsive — collapse until lg (992px) */
+
 @media (max-width: 991.98px) {
   .navbar {
     height: auto !important;
@@ -107,7 +107,7 @@
         <a class="nav-link" href="/listings">Explore</a>
       </div>
 
-      <!-- Search -->
+      
       <form class="d-flex ms-auto nav-search-form" role="search" action="/listings" method="GET">
         <input class="form-control me-2 search-inp" type="search"
           name="search"
@@ -118,43 +118,37 @@
         </button>
       </form>
 
-      <!-- Right nav links (role-aware) -->
+      
       <div class="navbar-nav ms-auto nav-right-links d-flex flex-row flex-wrap align-items-center gap-1">
         
         <% if(!currUser) { %>
-          <!-- Unauthenticated -->
           <a class="nav-link" href="/become-host">Become a Host</a>
           <a class="nav-link" href="/signup"><b>SignUp</b></a>
           <a class="nav-link" href="/login"><b>Log in</b></a>
         <% } %>
         
         <% if(currUser) { %>
-          <!-- Role-based links -->
           <% if(isAdmin) { %>
-            <!-- ADMIN -->
             <a class="nav-link" href="/listings/new">Wanderlust your home</a>
             <a class="nav-link" href="/admin/dashboard">🛡️ Admin Panel</a>
             <a class="nav-link" href="/bookings">📋 Dashboard</a>
             <a class="nav-link" href="/promo-banners">🎯 Banners</a>
           <% } else if(isHost && hostApplicationStatus === 'approved') { %>
-            <!-- APPROVED HOST -->
             <a class="nav-link" href="/listings/new">Wanderlust your home</a>
             <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
             <a class="nav-link" href="/bookings">📋 Dashboard</a>
             <a class="nav-link" href="/promo-banners">🎯 Banners</a>
           <% } else if(hostApplicationStatus === 'pending') { %>
-            <!-- PENDING HOST APPLICATION -->
             <a class="nav-link" href="/become-host/status">
               <span class="badge-pending-app">⏳ Application Pending</span>
             </a>
             <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
           <% } else { %>
-            <!-- GUEST -->
             <a class="nav-link" href="/become-host">Become a Host</a>
             <a class="nav-link" href="/my-bookings">🧳 My Bookings</a>
           <% } %>
 
-          <!-- User info & logout (always shown when logged in) -->
+          
           <% if(currUser.isVerifiedHost) { %>
             <span class="badge-verified ms-1">✅ Verified Host</span>
           <% } %>
@@ -173,7 +167,7 @@
     const navCollapse = document.getElementById('navbarNavAltMarkup');
     if (!navCollapse) return;
 
-    // Automatically collapse mobile navbar when scrolling down
+    
     let lastScrollY = window.scrollY;
     window.addEventListener('scroll', () => {
       if (Math.abs(window.scrollY - lastScrollY) > 10) {

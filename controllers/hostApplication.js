@@ -1,22 +1,18 @@
 const HostApplication = require("../models/hostApplication");
 const User = require("../models/user");
 
-// GET /become-host
 module.exports.renderApplicationForm = async (req, res) => {
   const user = req.user;
 
-  // If already a host, redirect
   if (user.role === "host" || user.role === "admin") {
     req.flash("success", "You are already a host!");
     return res.redirect("/listings/new");
   }
 
-  // If application is pending, show status page
   if (user.hostApplication && user.hostApplication.status === "pending") {
     return res.redirect("/become-host/status");
   }
 
-  // Check for any existing application
   const existingApp = await HostApplication.findOne({
     applicant: user._id,
     status: { $in: ["pending", "under_review"] },
@@ -29,7 +25,6 @@ module.exports.renderApplicationForm = async (req, res) => {
   res.render("host/apply.ejs");
 };
 
-// POST /become-host
 module.exports.submitApplication = async (req, res) => {
   const user = req.user;
 
@@ -38,7 +33,6 @@ module.exports.submitApplication = async (req, res) => {
     return res.redirect("/listings/new");
   }
 
-  // Check for existing pending application
   const existingApp = await HostApplication.findOne({
     applicant: user._id,
     status: { $in: ["pending", "under_review"] },
@@ -51,7 +45,6 @@ module.exports.submitApplication = async (req, res) => {
 
   const files = req.files || {};
 
-  // Validate required files
   if (!files.governmentId || files.governmentId.length === 0) {
     req.flash("error", "Government ID is required.");
     return res.redirect("/become-host");
@@ -67,7 +60,6 @@ module.exports.submitApplication = async (req, res) => {
     return res.redirect("/become-host");
   }
 
-  // Build application
   const applicationData = {
     applicant: user._id,
     idType: idType,
@@ -98,16 +90,17 @@ module.exports.submitApplication = async (req, res) => {
   const application = new HostApplication(applicationData);
   await application.save();
 
-  // Update user's embedded status
   user.hostApplication.status = "pending";
   user.hostApplication.appliedAt = new Date();
   await user.save();
 
-  req.flash("success", "🎉 Host application submitted! Our team will review it shortly.");
+  req.flash(
+    "success",
+    "🎉 Host application submitted! Our team will review it shortly.",
+  );
   res.redirect("/become-host/status");
 };
 
-// GET /become-host/status
 module.exports.applicationStatus = async (req, res) => {
   const user = req.user;
 

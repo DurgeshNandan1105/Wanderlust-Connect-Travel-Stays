@@ -1,21 +1,22 @@
 <% layout("/layouts/boilerplate") %>
 
 <div class="container mt-5">
-    <div class="row">
-        <div class="col-6 offset-3">
-            <div class="alert alert-danger shadow-lg p-4 rounded-3">
-                <h3 class="alert-heading mb-3">Error Occurred ❌</h3>
+  <div class="row">
+    <div class="col-6 offset-3">
+      <div class="alert alert-danger shadow-lg p-4 rounded-3">
+        <h3 class="alert-heading mb-3">Error Occurred ❌</h3>
 
-                <p class="fs-5">
-                    <%= (typeof message !== 'undefined' ? message : 'Something went wrong!') %>
-                </p>
+        <p class="fs-5">
+          <%= (typeof message !== 'undefined' ? message : 'Something went
+          wrong!') %>
+        </p>
 
-                <hr>
+        <hr />
 
-                <a href="/listings" class="btn btn-primary mt-3">
-                    ⬅ Go Back to Listings
-                </a>
-            </div>
-        </div>
+        <a href="/listings" class="btn btn-primary mt-3">
+          ⬅ Go Back to Listings
+        </a>
+      </div>
     </div>
+  </div>
 </div>

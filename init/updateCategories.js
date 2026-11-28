@@ -1,5 +1,7 @@
 if (process.env.NODE_ENV !== "production") {
-  require("dotenv").config({ path: require("path").resolve(__dirname, "../.env") });
+  require("dotenv").config({
+    path: require("path").resolve(__dirname, "../.env"),
+  });
 }
 
 const mongoose = require("mongoose");
@@ -18,7 +20,7 @@ const categories = [
   "Farms",
   "Arctic",
   "Domes",
-  "Boats"
+  "Boats",
 ];
 
 async function updateCategories() {
@@ -33,23 +35,44 @@ async function updateCategories() {
 
   for (let i = 0; i < allListings.length; i++) {
     const listing = allListings[i];
-    // Distribute categories evenly or based on listing titles
     let newCat = categories[i % categories.length];
     const lowerTitle = listing.title.toLowerCase();
 
-    if (lowerTitle.includes("cottage") || lowerTitle.includes("beach") || lowerTitle.includes("sea") || lowerTitle.includes("goa")) {
+    if (
+      lowerTitle.includes("cottage") ||
+      lowerTitle.includes("beach") ||
+      lowerTitle.includes("sea") ||
+      lowerTitle.includes("goa")
+    ) {
       newCat = "Amazing Pools";
-    } else if (lowerTitle.includes("mountain") || lowerTitle.includes("retreat")) {
+    } else if (
+      lowerTitle.includes("mountain") ||
+      lowerTitle.includes("retreat")
+    ) {
       newCat = "Mountains";
-    } else if (lowerTitle.includes("loft") || lowerTitle.includes("studio") || lowerTitle.includes("room")) {
+    } else if (
+      lowerTitle.includes("loft") ||
+      lowerTitle.includes("studio") ||
+      lowerTitle.includes("room")
+    ) {
       newCat = "Rooms";
     } else if (lowerTitle.includes("palace") || lowerTitle.includes("villa")) {
       newCat = "Castles";
-    } else if (lowerTitle.includes("treehouse") || lowerTitle.includes("home")) {
+    } else if (
+      lowerTitle.includes("treehouse") ||
+      lowerTitle.includes("home")
+    ) {
       newCat = "Camping";
-    } else if (lowerTitle.includes("overwater") || lowerTitle.includes("maldives")) {
+    } else if (
+      lowerTitle.includes("overwater") ||
+      lowerTitle.includes("maldives")
+    ) {
       newCat = "Boats";
-    } else if (lowerTitle.includes("downtown") || lowerTitle.includes("city") || lowerTitle.includes("tuscany")) {
+    } else if (
+      lowerTitle.includes("downtown") ||
+      lowerTitle.includes("city") ||
+      lowerTitle.includes("tuscany")
+    ) {
       newCat = "Iconic cities";
     }
 

@@ -35,22 +35,22 @@
     <div class="card show-card listing-card mx-auto" style="overflow:hidden; border-radius:1rem;">
 
       <%
-        // Build the image list: prefer listing.images, fallback to listing.image
+        
         const allImgs = (listing.images && listing.images.length > 0)
           ? listing.images
           : (listing.image && listing.image.url ? [listing.image] : []);
       %>
 
       <% if (allImgs.length === 1) { %>
-        <!-- Single image — no carousel needed -->
+        
         <img src="<%= allImgs[0].url %>" class="card-img-top show-img resp-img" alt="listing image"
           style="width:100%; height:22rem; object-fit:cover;" />
 
       <% } else if (allImgs.length > 1) { %>
-        <!-- Bootstrap Carousel -->
+        
         <div id="listingCarousel" class="carousel slide" data-bs-ride="carousel">
 
-          <!-- Indicators -->
+          
           <div class="carousel-indicators">
             <% for (let i = 0; i < allImgs.length; i++) { %>
               <button type="button" data-bs-target="#listingCarousel" data-bs-slide-to="<%= i %>"
@@ -59,7 +59,7 @@
             <% } %>
           </div>
 
-          <!-- Slides -->
+          
           <div class="carousel-inner">
             <% for (let i = 0; i < allImgs.length; i++) { %>
               <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
@@ -72,7 +72,7 @@
             <% } %>
           </div>
 
-          <!-- Controls -->
+          
           <button class="carousel-control-prev" type="button" data-bs-target="#listingCarousel" data-bs-slide="prev">
             <span class="carousel-control-prev-icon"></span>
             <span class="visually-hidden">Previous</span>
@@ -83,7 +83,7 @@
           </button>
         </div>
 
-        <!-- Thumbnail strip -->
+        
         <div class="d-flex gap-2 p-2" style="overflow-x:auto; background: var(--bs-body-bg);">
           <% for (let i = 0; i < allImgs.length; i++) { %>
             <img src="<%= allImgs[i].url %>"
@@ -113,12 +113,11 @@
   </div>
 
 
-  <!-- ====== BOOKING WIDGET ====== -->
+  
   <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 my-4">
     <div class="card border-0 shadow-sm p-4" style="border-radius:1.2rem;">
 
       <% if (!currUser) { %>
-        <!-- Not logged in -->
         <div class="text-center py-2">
           <h5 class="mb-2">₹<%= listing.price.toLocaleString("en-IN") %> <span class="text-muted fs-6 fw-normal">/ night</span></h5>
           <p class="text-muted mb-3">Log in to book this listing</p>
@@ -126,7 +125,6 @@
         </div>
 
       <% } else if (currUser && listing.owner._id.equals(currUser._id)) { %>
-        <!-- Owner view -->
         <div class="text-center py-2">
           <h5 class="mb-1">📋 You own this listing</h5>
           <p class="text-muted small mb-3">Manage incoming bookings from your dashboard.</p>
@@ -134,7 +132,6 @@
         </div>
 
       <% } else { %>
-        <!-- Guest booking form -->
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h5 class="mb-0 fw-bold text-body" style="font-size: 1.35rem;">
             ₹<%= listing.price.toLocaleString("en-IN") %> <span class="text-body-secondary fs-6 fw-normal">/ night</span>
@@ -159,7 +156,7 @@
             </div>
           </div>
 
-          <!-- Price breakdown (shown after dates selected) -->
+          
           <div id="priceBreakdown" class="mb-3 p-3 rounded-3 shadow-sm border" style="background: var(--bs-tertiary-bg, rgba(255,255,255,0.04)); display:none;">
             <div class="d-flex justify-content-between mb-2 text-body" style="font-size:0.95rem;">
               <span>₹<%= listing.price.toLocaleString("en-IN") %> × <span id="nightsCount" class="fw-bold">0</span> nights</span>
@@ -176,10 +173,10 @@
             </div>
           </div>
 
-          <!-- Availability message -->
+          
           <div id="availMsg" class="mb-3"></div>
 
-          <!-- Razorpay Payment Button -->
+          
           <button type="button" id="payRazorpayBtn" class="btn text-white w-100 py-3 fw-bold shadow" disabled
             style="border-radius:0.8rem; font-size:1.05rem; background: linear-gradient(135deg, #0284c7, #2563eb); border:none; transition: all 0.2s;">
             <i class="fa-solid fa-lock me-2"></i>Proceed to Pay with Razorpay
@@ -194,9 +191,9 @@
 
     </div>
   </div>
-  <!-- ====== END BOOKING WIDGET ====== -->
+  
 
-  <!-- Edit / Delete (Owner only) -->
+  
   <% if (currUser && listing.owner._id.equals(currUser._id)) { %>
     <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 d-flex justify-content-center gap-3 my-3">
       <a href="/listings/<%= listing._id %>/edit" class="btn btn-danger">Edit</a>
@@ -206,11 +203,11 @@
     </div>
   <% } %>
 
-  <!-- Review Section -->
+  
   <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2 mb-3">
  
 
-    <!-- Leave Review (NOT owner) -->
+    
     <% if (currUser && !listing.owner._id.equals(currUser._id)) { %>
          <hr/>
       <h4>Leave a Review</h4>

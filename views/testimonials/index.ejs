@@ -1,6 +1,6 @@
 <% layout("/layouts/boilerplate") %>
 <style>
-  /* ===== TESTIMONIAL PAGE STYLES ===== */
+  
   .testi-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
     color: #fff;
@@ -62,7 +62,7 @@
     letter-spacing: 0.5px;
   }
 
-  /* Form card */
+  
   .testi-form-card {
     background: var(--bs-body-bg);
     border: 1px solid rgba(102, 126, 234, 0.2);
@@ -93,7 +93,7 @@
     margin-bottom: 1.5rem;
   }
 
-  /* Star rating input */
+  
   .star-rating-input {
     display: flex;
     gap: 0.4rem;
@@ -130,7 +130,7 @@
     color: #fff;
   }
 
-  /* Testimonial cards grid */
+  
   .testi-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -239,7 +239,7 @@
     border-color: #ef4444;
   }
 
-  /* Already reviewed badge */
+  
   .already-reviewed {
     background: linear-gradient(135deg, #d1fae5, #a7f3d0);
     color: #065f46;
@@ -251,7 +251,7 @@
     font-size: 0.95rem;
   }
 
-  /* Empty state */
+  
   .testi-empty {
     text-align: center;
     padding: 4rem 2rem;
@@ -272,7 +272,7 @@
     font-size: 0.9rem;
   }
 
-  /* Login prompt */
+  
   .testi-login-prompt {
     background: var(--bs-body-tertiary);
     border-radius: 16px;
@@ -300,7 +300,7 @@
     box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
   }
 
-  /* Avatar color palette */
+  
   .avatar-1 { background: linear-gradient(135deg, #667eea, #764ba2); }
   .avatar-2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
   .avatar-3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
@@ -336,7 +336,7 @@
   <div class="row">
     <div class="col-lg-10 mx-auto">
 
-      <!-- ===== HERO SECTION ===== -->
+      
       <div class="testi-hero">
         <h1>💬 What Our Travelers Say</h1>
         <p>Real experiences from real travelers who explored with Wanderlust</p>
@@ -364,7 +364,7 @@
         </div>
       </div>
 
-      <!-- ===== REVIEW FORM ===== -->
+      
       <% if (!currUser) { %>
         <div class="testi-login-prompt">
           <p>Log in to share your experience with Wanderlust</p>
@@ -381,7 +381,6 @@
           <p class="form-subtitle">Tell fellow travelers what you love about Wanderlust</p>
 
           <form action="/testimonials" method="POST" id="testimonialForm">
-            <!-- Star Rating -->
             <label class="form-label fw-semibold" style="font-size:0.85rem;">YOUR RATING</label>
             <div class="star-rating-input" id="starRating">
               <input type="radio" name="rating" value="1" id="star1" required />
@@ -396,7 +395,7 @@
               <label for="star5" data-value="5" title="5 Stars">★</label>
             </div>
 
-            <!-- Comment -->
+            
             <div class="mb-3">
               <label for="testiComment" class="form-label fw-semibold" style="font-size:0.85rem;">YOUR REVIEW</label>
               <textarea
@@ -422,7 +421,7 @@
         </div>
       <% } %>
 
-      <!-- ===== TESTIMONIALS GRID ===== -->
+      
       <% if (testimonials.length === 0) { %>
         <div class="testi-empty">
           <div class="testi-empty-icon">💭</div>
@@ -475,7 +474,7 @@
 </div>
 
 <script>
-  // ── Interactive star rating ──
+  
   (function () {
     const container = document.getElementById("starRating");
     if (!container) return;
@@ -521,7 +520,7 @@
     });
   })();
 
-  // ── Character counter ──
+
   (function () {
     const textarea = document.getElementById("testiComment");
     const counter = document.getElementById("charCount");
