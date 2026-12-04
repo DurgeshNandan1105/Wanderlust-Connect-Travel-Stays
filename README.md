@@ -632,7 +632,7 @@ After deployment, Render will automatically build and deploy the application whe
 
 ### Durgesh Nandan
 
-**Full-Stack Developer | CSE Student**
+**AI & Full-Stack Developer | CSE Student**
 
 Built with ❤️ using:
 
