@@ -18,14 +18,14 @@
   * [⚡ Admin Command Center](#-admin-command-center)
   * [⭐ Reviews & Testimonials](#-reviews--testimonials)
   * [🌓 UI/UX & Dark Mode](#-uiux--dark-mode)
-* [🛠️ Tech Stack](#️-tech-stack)
-* [🏗️ System Architecture](#️-system-architecture)
-* [🗄️ Database Schema](#️-database-schema)
-* [📂 Project Structure](#-project-structure)
-* [🚀 Installation & Local Setup](#-installation--local-setup)
-* [🔐 Environment Variables](#-environment-variables)
-* [🌱 Database Seeding](#-database-seeding)
-* [🔒 Security](#-security)
+  * [🛠️ Tech Stack](#️-tech-stack)
+  * [🏗️ System Architecture](#️-system-architecture)
+  * [🗄️ Database Schema](#️-database-schema)
+  * [📂 Project Structure](#-project-structure)
+  * [🚀 Installation & Local Setup](#-installation--local-setup)
+  * [🔐 Environment Variables](#-environment-variables)
+  * [🌱 Database Seeding](#-database-seeding)
+  * [🔒 Security](#-security)
 
 ---
 
